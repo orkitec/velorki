@@ -22,11 +22,11 @@
     "locales": "node scripts/gen-locales.mjs"
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^3.0.96",
+    "@ai-sdk/openai-compatible": "^3.0.98",
     "@orkify/cache": "^1.0.0",
     "@orkify/chat": "^1.2.0",
     "@orkify/next": "^1.0.0",
-    "ai": "^7.0.184",
+    "ai": "^7.0.187",
     "geotiff": "^3.0.5",
     "gray-matter": "^4.0.3",
     "highlight.js": "~11.12.0",
