@@ -504,6 +504,7 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
   int _sheetPage = 0;
 
   int _drawnTrackPoints = -1;
+  Object? _drawnTrackSeries;
   String? _drawnRouteId;
   RouteLineStyle? _drawnRouteStyle;
   String? _drawnBranchId;
@@ -697,6 +698,7 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
     // it all, and a ride being followed takes the camera back to the rider
     // once, wherever the other tab left it.
     _drawnTrackPoints = -1;
+    _drawnTrackSeries = null;
     _drawnRouteId = null;
     _drawnRouteStyle = null;
     _drawnBranchId = null;
@@ -774,6 +776,7 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
       unawaited(map.setWaypoints(const <MapWaypoint>[]));
     }
     _drawnTrackPoints = -1;
+    _drawnTrackSeries = null;
     _drawnRouteId = null;
     _drawnRouteStyle = null;
     _drawnBranchId = null;
@@ -1173,9 +1176,17 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
       _northDue = false;
       _resetBearing(map);
     }
-    if (_drawing && state.track.length != _drawnTrackPoints) {
-      _drawnTrackPoints = state.track.length;
-      unawaited(map.setTrackLine(state.track));
+    if (_drawing) {
+      final track = state.track;
+      if (_drawnTrackSeries != track.series ||
+          _drawnTrackPoints != track.length) {
+        // The object itself is cheap to hand over. Its series and length are
+        // what the map needs to tell growth from a replacement, so growth can
+        // be drawn incrementally without copying the ride behind each fix.
+        _drawnTrackSeries = track.series;
+        _drawnTrackPoints = track.length;
+        unawaited(map.setTrackLine(track));
+      }
     }
     final snapshot = state.snapshot;
     final position = snapshot?.lastPosition;
