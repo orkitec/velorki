@@ -679,7 +679,7 @@ void main() {
       );
 
       expect(failure.failure, SubscriptionFailure.unknown);
-      expect(failure.message, 'The store reported unknownError.');
+      expect(failure.message, 'The store reported an error.');
     });
 
     test(

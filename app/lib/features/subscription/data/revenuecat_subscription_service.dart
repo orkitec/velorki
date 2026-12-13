@@ -363,16 +363,8 @@ class RevenueCatSubscriptionService implements SubscriptionService {
 
   /// Maps a RevenueCat error onto the app's own failure kinds.
   static SubscriptionException _exceptionFor(PlatformException e) {
-    final rc.PurchasesErrorCode code;
-    try {
-      code = rc.PurchasesErrorHelper.getErrorCode(e);
-    } on Object {
-      return SubscriptionException(
-        SubscriptionFailure.unknown,
-        e.message ?? 'The store reported an error.',
-        cause: e,
-      );
-    }
+    // A code the SDK does not know comes back as unknownError.
+    final code = rc.PurchasesErrorHelper.getErrorCode(e);
     final failure = switch (code) {
       rc.PurchasesErrorCode.purchaseCancelledError =>
         SubscriptionFailure.cancelled,
@@ -387,7 +379,10 @@ class RevenueCatSubscriptionService implements SubscriptionService {
     };
     return SubscriptionException(
       failure,
-      e.message ?? 'The store reported ${code.name}.',
+      e.message ??
+          (code == rc.PurchasesErrorCode.unknownError
+              ? 'The store reported an error.'
+              : 'The store reported ${code.name}.'),
       cause: e,
     );
   }

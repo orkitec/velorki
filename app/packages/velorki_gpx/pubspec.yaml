@@ -11,7 +11,10 @@ dependencies:
   gpx: ^2.5.0
   velorki_geo:
     path: ../velorki_geo
-  xml: ^7.1.0
+  # Not 7.2.0: its builder drops a namespace prefix no enclosing element
+  # declares, and package:gpx writes gpxtpx: that way, so heart rate and
+  # cadence would lose their Garmin namespace.
+  xml: '>=7.1.0 <7.2.0'
 
 dev_dependencies:
   lints: ^6.0.0
