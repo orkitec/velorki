@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/geo/power_metrics.dart';
 import '../../../core/geo/ride_analysis.dart';

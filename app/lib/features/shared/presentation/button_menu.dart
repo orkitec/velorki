@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// An outlined button that opens a popup menu of [entries] under itself.
 ///

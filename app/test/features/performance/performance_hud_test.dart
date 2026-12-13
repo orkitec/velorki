@@ -1,10 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:velorki/app/app.dart' show appLocalizationsDelegates;
 import 'package:velorki/app/app_config.dart';
 import 'package:velorki/app/theme.dart';
 import 'package:velorki/features/performance/data/show_performance_setting.dart';
@@ -51,7 +52,7 @@ Future<void> _pumpApp(
       child: MaterialApp(
         theme: buildLightTheme(),
         locale: testLocale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) =>
             PerformanceHudLayer(child: gestureZoneAppBuilder(context, child)),

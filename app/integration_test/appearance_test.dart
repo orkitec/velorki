@@ -16,7 +16,7 @@
 // style URL and the palette in the same frame; `setPalette` swallows the
 // PlatformException a style being torn down answers with, and the reload
 // repaints every layer with the new palette.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';

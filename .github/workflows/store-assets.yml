@@ -84,7 +84,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  FLUTTER_VERSION: "3.47.4"  # keep in sync with mise.toml and app/.fvmrc
+  FLUTTER_VERSION: "3.50.3"  # keep in sync with mise.toml and app/.fvmrc
 
 jobs:
   # The languages, and the capture jobs. A job takes all its languages and

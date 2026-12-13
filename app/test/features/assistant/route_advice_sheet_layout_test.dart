@@ -1,7 +1,7 @@
 // The assistant sheet in the app's shell: where it opens, upright and
 // sideways, how it is pulled up and away, and what it keeps when it goes.
 import 'package:flutter/gestures.dart' show HitTestTarget;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

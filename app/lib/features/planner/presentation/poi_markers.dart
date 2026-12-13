@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show IconData, Icons;
+import 'package:material_ui/material_ui.dart' show IconData, Icons;
 import 'package:velorki_geo/velorki_geo.dart';
 
 import '../../map/domain/map_controller.dart';

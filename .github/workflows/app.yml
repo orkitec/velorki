@@ -56,7 +56,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: 3.47.4  # keep in sync with mise.toml and app/.fvmrc
+          flutter-version: 3.50.3  # keep in sync with mise.toml and app/.fvmrc
           cache: true
       - run: flutter pub get
       - run: bash tool/gen.sh
@@ -102,7 +102,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: 3.47.4  # keep in sync with mise.toml and app/.fvmrc
+          flutter-version: 3.50.3  # keep in sync with mise.toml and app/.fvmrc
           cache: true
       - name: Gradle cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -162,7 +162,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: 3.47.4  # keep in sync with mise.toml and app/.fvmrc
+          flutter-version: 3.50.3  # keep in sync with mise.toml and app/.fvmrc
           cache: true
       - name: Gradle cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -209,7 +209,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: 3.47.4  # keep in sync with mise.toml and app/.fvmrc
+          flutter-version: 3.50.3  # keep in sync with mise.toml and app/.fvmrc
           cache: true
       - name: Device gate and tile function tests
         working-directory: .

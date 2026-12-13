@@ -14,7 +14,7 @@
 // --dart-define=VELORKI_ITEST_HOLD=12 holds each pose worth a photograph that
 // many seconds, for `xcrun simctl io <udid> screenshot` from outside: the
 // in-test screenshot cannot see the map.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

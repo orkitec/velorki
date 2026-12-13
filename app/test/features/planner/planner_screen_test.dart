@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1024,6 +1024,10 @@ void main() {
     final manrope = FontLoader('Manrope')
       ..addFont(rootBundle.load('assets/fonts/Manrope-Bold.ttf'));
     await manrope.load();
+    // Loading a font sends a system-fonts change that schedules a relayout
+    // a moment later; wait for it and run it before the screen is pumped.
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
 
     for (final width in <double>[360.0, 390.0]) {
       await pumpScreen(

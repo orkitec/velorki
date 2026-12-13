@@ -10,7 +10,7 @@
 // tap. On any other device the test is skipped.
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart' as geo;
 import 'package:integration_test/integration_test.dart';

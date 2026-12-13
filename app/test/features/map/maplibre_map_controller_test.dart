@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' show Point;
 
 import 'package:fake_async/fake_async.dart';
-import 'package:flutter/material.dart' show Icons;
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter/widgets.dart' show IconData;

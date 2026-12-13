@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'dart:async';
 
 import 'package:logging/logging.dart';
@@ -54,6 +56,7 @@ class SensorHub extends _$SensorHub {
   }
 
   /// The registered sources, in no particular order.
+  @visibleForTesting
   Iterable<SensorSource> get sources => _sources.values;
 
   /// Adds [source] and subscribes to its readings.

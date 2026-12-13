@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -194,6 +194,70 @@ class _CappedColumnWidth extends IntrinsicColumnWidth {
   }
 }
 
+/// `MarkdownStyleSheet.fromTheme`, read from the app's theme: the package
+/// still takes the SDK's Material `ThemeData`, which the app no longer
+/// builds. Every field is set, so the package's own fallback, read from a
+/// theme the app does not have, never shows.
+MarkdownStyleSheet _markdownBase(ThemeData theme) {
+  final text = theme.textTheme;
+  final colors = theme.colorScheme;
+  final body = text.bodyMedium!;
+  return MarkdownStyleSheet(
+    a: const TextStyle(color: Colors.blue),
+    p: body,
+    pPadding: EdgeInsets.zero,
+    code: body.copyWith(
+      backgroundColor: theme.cardTheme.color,
+      fontFamily: 'monospace',
+      fontSize: body.fontSize! * 0.85,
+    ),
+    h1: text.headlineSmall,
+    h1Padding: EdgeInsets.zero,
+    h2: text.titleLarge,
+    h2Padding: EdgeInsets.zero,
+    h3: text.titleMedium,
+    h3Padding: EdgeInsets.zero,
+    h4: text.bodyLarge,
+    h4Padding: EdgeInsets.zero,
+    h5: text.bodyLarge,
+    h5Padding: EdgeInsets.zero,
+    h6: text.bodyLarge,
+    h6Padding: EdgeInsets.zero,
+    em: const TextStyle(fontStyle: FontStyle.italic),
+    strong: const TextStyle(fontWeight: FontWeight.bold),
+    del: const TextStyle(decoration: TextDecoration.lineThrough),
+    blockquote: body,
+    img: body,
+    checkbox: body.copyWith(color: theme.primaryColor),
+    blockSpacing: 8,
+    listIndent: 24,
+    listBullet: body,
+    listBulletPadding: const EdgeInsets.only(right: 4),
+    tableHead: const TextStyle(fontWeight: FontWeight.w600),
+    tableBody: body,
+    tableHeadAlign: TextAlign.center,
+    tablePadding: const EdgeInsets.only(bottom: 4),
+    tableBorder: TableBorder.all(color: theme.dividerColor),
+    tableColumnWidth: const FlexColumnWidth(),
+    tableCellsPadding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+    tableCellsDecoration: const BoxDecoration(),
+    blockquotePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+    blockquoteDecoration: BoxDecoration(
+      color: colors.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(3),
+      border: Border(left: BorderSide(color: colors.primary, width: 3)),
+    ),
+    codeblockPadding: const EdgeInsets.all(8),
+    codeblockDecoration: BoxDecoration(
+      color: theme.cardTheme.color ?? theme.cardColor,
+      borderRadius: BorderRadius.circular(2),
+    ),
+    horizontalRuleDecoration: BoxDecoration(
+      border: Border(top: BorderSide(width: 5, color: theme.dividerColor)),
+    ),
+  );
+}
+
 /// The guide's Markdown in the app's type and colours.
 MarkdownStyleSheet _guideMarkdownStyle(ThemeData theme) {
   final text = theme.textTheme;
@@ -203,7 +267,7 @@ MarkdownStyleSheet _guideMarkdownStyle(ThemeData theme) {
     fontFamily: 'monospace',
     backgroundColor: colors.surfaceContainerHighest,
   );
-  return MarkdownStyleSheet.fromTheme(theme).copyWith(
+  return _markdownBase(theme).copyWith(
     p: body,
     pPadding: const EdgeInsets.only(bottom: 4),
     listBullet: body,

@@ -1,6 +1,6 @@
 import 'dart:math' show Point;
 
-import 'package:flutter/material.dart' show Icons;
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' as ml;
 import 'package:velorki/app/theme.dart';

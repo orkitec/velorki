@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart'
     show ValueListenable, defaultTargetPlatform, kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -155,8 +155,13 @@ GoRouter createRouter({
         ),
       ),
       StatefulShellRoute(
-        builder: (context, state, shell) => WindowSideInsets(
-          child: HomeShell(shell: shell, pages: pages, sheets: sheets),
+        // No page transition: a page pushed over the shell would fade the
+        // map under it out, and a native map view goes black when faded.
+        pageBuilder: (context, state, shell) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: WindowSideInsets(
+            child: HomeShell(shell: shell, pages: pages, sheets: sheets),
+          ),
         ),
         // Every tab stays alive; a change of tab is a short cross-fade.
         navigatorContainerBuilder: (context, shell, children) => TabFadeStack(

@@ -1,6 +1,6 @@
 // Material exports a `Split` animation curve nobody here wants; the splits of
 // a ride are what this file is about.
-import 'package:flutter/material.dart' hide Split;
+import 'package:material_ui/material_ui.dart' hide Split;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';

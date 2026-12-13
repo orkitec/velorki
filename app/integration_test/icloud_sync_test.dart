@@ -9,7 +9,7 @@
 // Settings at all. With `--dart-define=VELORKI_ITEST_HOLD_S=<s>` the test
 // stays on the section that long, for a screenshot.
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:velorki/features/settings/presentation/settings_screen.dart';
