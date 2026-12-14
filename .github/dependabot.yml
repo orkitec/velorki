@@ -15,8 +15,9 @@ updates:
         versions: [">=1.33.0"]
       # xml 7.2.0's builder drops the prefix of an element written under a
       # default namespace, so a GPX loses the Garmin namespace on heart rate
-      # and cadence (velorki_gpx's namespace-aware tests catch it). A later
-      # release is offered again.
+      # and cadence (velorki_gpx's namespace-aware tests catch it;
+      # https://github.com/renggli/dart-xml/issues/226). A later release is
+      # offered again.
       - dependency-name: xml
         versions: ["7.2.0"]
   - package-ecosystem: npm

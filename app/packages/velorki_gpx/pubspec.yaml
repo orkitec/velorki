@@ -14,6 +14,7 @@ dependencies:
   # Not 7.2.0: with a default namespace in scope (every GPX has one) its
   # builder drops the prefix in an element's name, declared or not, so the
   # gpxtpx: fields package:gpx writes would lose their Garmin namespace.
+  # https://github.com/renggli/dart-xml/issues/226
   xml: '>=7.1.0 <7.2.0'
 
 dev_dependencies:
