@@ -489,10 +489,12 @@ abstract final class GpxCodec {
   /// off every `<time>`, which the writer emits because it calls
   /// `DateTime.toIso8601String()`.
   ///
-  /// [garminExtensions] adds the `gpxtpx` namespace, which the writer uses as
-  /// a prefix but never declares. It is only added when a point actually
-  /// carries a heart rate or a cadence, so an ordinary track keeps the root
-  /// element it has always had.
+  /// [garminExtensions] declares the `gpxtpx` namespace, which the writer
+  /// uses as a prefix but does not declare on its own. It goes in with the
+  /// writer's root: package:xml drops a prefix no enclosing element declares
+  /// while it builds, so declaring it afterwards would be too late. It is
+  /// only added when a point carries a heart rate, a cadence or a
+  /// temperature, so an ordinary track keeps the root it has always had.
   static String _render(
     gpxlib.Gpx gpx, {
     bool garminExtensions = false,
@@ -502,6 +504,9 @@ abstract final class GpxCodec {
       gpxlib.GpxWriter().asString(
         gpx,
         compatibility: gpxlib.GpxCompatibilityMode.gpx11,
+        namespaces: {
+          if (garminExtensions) 'gpxtpx': garminTrackPointExtensionNamespace,
+        },
       ),
     );
     final root = document.rootElement;
@@ -552,7 +557,7 @@ abstract final class GpxCodec {
         final extensions = _childOrAdd(trkpts[i], 'extensions');
         final tpx = _childOrAdd(extensions, 'gpxtpx:TrackPointExtension');
         tpx.children.add(
-          XmlElement(XmlName.qualified('gpxtpx:atemp'), const [], [
+          XmlElement(XmlName.parts('atemp', prefix: 'gpxtpx'), const [], [
             XmlText(_trimmed(temperature)),
           ]),
         );
@@ -566,7 +571,15 @@ abstract final class GpxCodec {
     for (final child in parent.childElements) {
       if (child.name.qualified == qualifiedName) return child;
     }
-    final element = XmlElement(XmlName.qualified(qualifiedName));
+    final colon = qualifiedName.indexOf(':');
+    final element = XmlElement(
+      colon == -1
+          ? XmlName.parts(qualifiedName)
+          : XmlName.parts(
+              qualifiedName.substring(colon + 1),
+              prefix: qualifiedName.substring(0, colon),
+            ),
+    );
     parent.children.add(element);
     return element;
   }

@@ -214,4 +214,70 @@ void main() {
       );
     });
   });
+
+  // What Strava, Garmin Connect and the schema read: each element by its
+  // namespace and local name, whatever prefix spells it. The checks above go
+  // by spelling, and the round trips by our own lenient decoder; neither
+  // would notice an element that kept its name but lost its namespace.
+  group('a namespace-aware reader', () {
+    const gpx = 'http://www.topografix.com/GPX/1/1';
+    const garmin = 'http://www.garmin.com/xmlschemas/TrackPointExtension/v1';
+    const garminElements = {'TrackPointExtension', 'hr', 'cad', 'atemp'};
+
+    /// Every element of [xml] as `namespace local`, in document order.
+    List<String> resolved(String xml) => [
+      for (final element in XmlDocument.parse(xml).descendantElements)
+        '${element.name.namespaceUri} ${element.name.local}',
+    ];
+
+    /// What each element's namespace should be: the Garmin extension's own
+    /// elements in Garmin's, everything else, power included, in GPX 1.1.
+    List<String> expected(String xml) => [
+      for (final element in XmlDocument.parse(xml).descendantElements)
+        '${garminElements.contains(element.name.local) ? garmin : gpx} '
+            '${element.name.local}',
+    ];
+
+    final sensed = [
+      _points.first.copyWith(heartRateBpm: 142, cadenceRpm: 85, powerW: 210),
+      _points.last.copyWith(heartRateBpm: 0, cadenceRpm: 0),
+    ];
+
+    test('finds heart rate, cadence and temperature in the Garmin namespace '
+        'and the rest of a track in GPX 1.1', () {
+      final xml = GpxCodec.encodeTrack(
+        points: sensed,
+        extensions: const [
+          GpxExtensions(temperatureC: 14.5),
+          GpxExtensions(temperatureC: 15),
+        ],
+      );
+
+      final elements = resolved(xml);
+      expect(elements, expected(xml));
+      expect(
+        elements.where((e) => e.startsWith(garmin)),
+        containsAll([
+          '$garmin TrackPointExtension',
+          '$garmin hr',
+          '$garmin cad',
+          '$garmin atemp',
+        ]),
+      );
+    });
+
+    test('does the same for a route', () {
+      final xml = GpxCodec.encodeRoute(name: 'Plan', points: sensed);
+
+      final elements = resolved(xml);
+      expect(elements, expected(xml));
+      expect(elements, containsAll(['$garmin hr', '$garmin cad']));
+    });
+
+    test('finds a track without sensors wholly in GPX 1.1', () {
+      final elements = resolved(GpxCodec.encodeTrack(points: _points));
+
+      expect(elements, everyElement(startsWith('$gpx ')));
+    });
+  });
 }
