@@ -136,6 +136,8 @@ List<ElevationSample> guidedRouteProfile(Ref ref) {
     case FollowNone():
       return const <ElevationSample>[];
     case FollowSaved(:final id):
+      // Watched, the followed route's entry stays alive with this provider.
+      // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
       final route = ref.watch(savedRouteProvider(id)).value;
       return route == null
           ? const <ElevationSample>[]
@@ -155,6 +157,8 @@ GuidedRoute? guidedRoute(Ref ref) {
   final follow = ref.watch(recordingControllerProvider.select((s) => s.follow));
   if (follow is FollowNone) return null;
   if (follow is FollowSaved) {
+    // Watched, the followed route's entry stays alive with this provider.
+    // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
     final route = ref.watch(savedRouteProvider(follow.id)).value;
     if (route == null) return null;
     final line = route.geometry.map((p) => p.pos).toList(growable: false);
@@ -450,6 +454,8 @@ class NavigationController extends _$NavigationController {
 
   void _refresh() => state = _compute();
 
+  // A reading for the stop-on-the-way sheet, not state to rebuild on.
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   /// How far along the route the rider chose they have ridden, in metres:
   /// where they were last matched to it. `null` while nothing is being
   /// guided, or while the ride follows a route re-planned to its destination

@@ -52,6 +52,8 @@ class _FixedSync extends CloudSyncController {
   _FixedSync(this._status);
 
   final CloudSyncStatus _status;
+  // A fake's counter, read by the test.
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int resumes = 0;
 
   @override

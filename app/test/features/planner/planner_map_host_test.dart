@@ -155,6 +155,8 @@ Future<Widget> _wrap(
   final prefs = await SharedPreferences.getInstance();
   return ProviderScope(
     overrides: [
+      // The test's root scope, not a nested one.
+      // ignore: riverpod_lint/scoped_providers_should_specify_dependencies
       sharedPreferencesProvider.overrideWithValue(prefs),
       ...overrides,
     ],

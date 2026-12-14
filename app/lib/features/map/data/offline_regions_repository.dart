@@ -449,6 +449,7 @@ class OfflineDownloadController extends _$OfflineDownloadController {
   OfflineDownloadProgress? build() => null;
 
   /// Whether a download is running right now.
+  @visibleForTesting
   bool get isDownloading => state != null;
 
   Completer<void>? _cancel;

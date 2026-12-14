@@ -31,7 +31,7 @@ changing structure.
   no `Co-Authored-By` or session trailers.
 - **Before any commit**, from `app/`, over `lib test integration_test` as
   `app.yml` does: `dart format`, `flutter analyze --fatal-infos`,
-  `dart analyze --fatal-infos` (riverpod_lint only runs through `dart analyze`),
+  `dart analyze --fatal-infos`,
   `flutter test` (and again with `--dart-define=VELORKI_TEST_LOCALE=de`, as
   CI does), `bash tool/unused_code.sh` (public code and files nothing uses), and
   `dart test` in any package you touched.
@@ -58,6 +58,11 @@ changing structure.
 - Flutter/Dart/Java via mise (`mise.toml`); maplibre_gl needs Java 21,
   permission_handler needs compileSdk 37. Android SDK at `~/Android/Sdk`
   on Linux, `~/Library/Android/sdk` on macOS (`mise.toml` picks by OS).
+- riverpod_lint is an analyzer plugin: both analyze commands run it, but a
+  whole-project run reports a different subset of its findings each time,
+  while `dart analyze <dir>` per directory reports them all. Silence one with
+  `// ignore: riverpod_lint/<rule>` (the prefix is required) above the
+  member's doc comment, where the finding is reported.
 - Codegen: `bash tool/gen.sh` (riverpod, freezed, drift, gen-l10n, and the
   in-app guide: `web/content/<locale>/docs` copied into the git-ignored
   `assets/guide/`); every workflow runs it before building. build_runner
