@@ -32,6 +32,12 @@ const List<Duration> bleReconnectBackoff = <Duration>[
 String bleSensorSourceId(String deviceId) =>
     '$bleSensorSourceIdPrefix$deviceId';
 
+/// How often a connected device's battery is read again.
+///
+/// A battery runs down over hours, and a sensor that does not notify its
+/// level would otherwise show what it had when the ride began.
+const Duration bleBatteryRereadEvery = Duration(minutes: 10);
+
 /// One paired Bluetooth device, as a source.
 ///
 /// It connects, discovers what the device actually has, subscribes to the
@@ -63,8 +69,8 @@ class BleSensorSource implements SensorSource {
   /// How far the bike rolls in one wheel turn, in metres.
   final double Function() wheelCircumferenceM;
 
-  /// Called whenever [isConnected] may have changed, so a screen showing the
-  /// link can follow it without polling.
+  /// Called whenever [isConnected] or [batteryPercent] may have changed, so a
+  /// screen showing the link can follow it without polling.
   final void Function()? onLinkChanged;
 
   final DateTime Function() _clock;
@@ -85,6 +91,8 @@ class BleSensorSource implements SensorSource {
   BleConnection? _connection;
   StreamSubscription<BleConnectionState>? _state;
   Timer? _retry;
+  Timer? _batteryReread;
+  int? _batteryPercent;
   int _attempt = 0;
 
   /// Whether the source is meant to be connected right now.
@@ -110,6 +118,10 @@ class BleSensorSource implements SensorSource {
 
   /// Whether the device is connected and reporting.
   bool get isConnected => _connected;
+
+  /// The charge the device last reported, in percent, while it is connected;
+  /// `null` when it is not, or has no battery service, or has not said yet.
+  int? get batteryPercent => _connected ? _batteryPercent : null;
 
   /// Whether the source is trying to be connected, whether it is or not.
   bool get isStarted => _wanted;
@@ -196,10 +208,35 @@ class BleSensorSource implements SensorSource {
     if (kinds.contains(SensorKind.power)) {
       listen(cyclingPowerServiceUuid, cyclingPowerMeasurementUuid, _onPower);
     }
+    if (services.contains(batteryServiceUuid)) {
+      // Notifying the level is optional and reading it is not, so it is read
+      // as well: on connecting, and again now and then for a sensor that
+      // stays connected through a long ride without ever notifying.
+      listen(batteryServiceUuid, batteryLevelUuid, _onBattery);
+      unawaited(_readBattery(connection));
+      _batteryReread = Timer.periodic(
+        bleBatteryRereadEvery,
+        (_) => unawaited(_readBattery(connection)),
+      );
+    }
+  }
+
+  Future<void> _readBattery(BleConnection connection) async {
+    final data = await connection.read(batteryServiceUuid, batteryLevelUuid);
+    // A read that outlived its connection says nothing about the next one.
+    if (data == null || !identical(connection, _connection)) return;
+    _onBattery(data);
+  }
+
+  void _onBattery(List<int> data) {
+    final percent = parseBatteryLevel(data);
+    if (percent == null || percent == _batteryPercent) return;
+    _batteryPercent = percent;
+    onLinkChanged?.call();
   }
 
   void _onHeartRate(List<int> data) {
-    final bpm = parseHeartRateMeasurement(data);
+    final bpm = parseHeartRateMeasurement(data)?.bpm;
     // A strap that has lost the rider's chest reports zero rather than
     // nothing; that is no heart rate.
     if (bpm == null || bpm <= 0) return;
@@ -253,6 +290,9 @@ class BleSensorSource implements SensorSource {
   Future<void> _drop() async {
     final was = _connected;
     _connected = false;
+    _batteryReread?.cancel();
+    _batteryReread = null;
+    _batteryPercent = null;
     _csc = CscTracker();
     _power = CyclingPowerTracker();
     final connection = _connection;

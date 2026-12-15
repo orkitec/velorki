@@ -91,15 +91,26 @@ abstract interface class BleConnection {
   /// Everything one characteristic notifies, as it notifies it.
   ///
   /// An empty stream when the device does not have that characteristic at all,
-  /// so a caller that asked for one kind too many simply hears nothing.
+  /// or has it but does not notify on it, so a caller that asked for one kind
+  /// too many simply hears nothing.
   Stream<List<int>> notifications(
     String serviceUuid,
     String characteristicUuid,
   );
 
+  /// One read of a characteristic's value.
+  ///
+  /// `null` when the device does not have it, does not allow reading it, or
+  /// the read failed: a value that could not be had is no reason to drop the
+  /// link.
+  Future<List<int>?> read(String serviceUuid, String characteristicUuid);
+
   /// Drops the link. Safe to call twice.
   Future<void> disconnect();
 }
+
+/// How long one read may take before it counts as failed.
+const Duration bleReadTimeout = Duration(seconds: 5);
 
 /// The phone's Bluetooth Low Energy radio, as the little of it Velorki uses.
 ///
@@ -252,8 +263,10 @@ class _PluginBleConnection implements BleConnection {
   @override
   final String deviceId;
 
-  /// What [discoverServices] found, short uuid to its characteristics.
-  Map<String, Set<String>> _services = const <String, Set<String>>{};
+  /// What [discoverServices] found: short service uuid to its
+  /// characteristics' short uuids and what each of them allows.
+  Map<String, Map<String, Set<CharacteristicProperty>>> _services =
+      const <String, Map<String, Set<CharacteristicProperty>>>{};
 
   /// The characteristics this connection subscribed to, so they can be
   /// unsubscribed from when it ends.
@@ -273,14 +286,30 @@ class _PluginBleConnection implements BleConnection {
   @override
   Future<Set<String>> discoverServices() async {
     final services = await UniversalBle.discoverServices(deviceId);
-    _services = <String, Set<String>>{
+    _services = <String, Map<String, Set<CharacteristicProperty>>>{
       for (final service in services)
-        shortBleUuid(service.uuid): <String>{
+        shortBleUuid(service.uuid): <String, Set<CharacteristicProperty>>{
           for (final characteristic in service.characteristics)
-            shortBleUuid(characteristic.uuid),
+            shortBleUuid(characteristic.uuid): characteristic.properties
+                .toSet(),
         },
     };
     return _services.keys.toSet();
+  }
+
+  /// Whether the device has the characteristic and allows [property] on it.
+  ///
+  /// A platform that reports no properties at all is believed to allow
+  /// everything, as Velorki did before it asked: refusing there would lose
+  /// every measurement over a gap in what the platform says.
+  bool _allows(
+    String serviceUuid,
+    String characteristicUuid,
+    CharacteristicProperty property,
+  ) {
+    final properties = _services[serviceUuid]?[characteristicUuid];
+    if (properties == null) return false;
+    return properties.isEmpty || properties.contains(property);
   }
 
   @override
@@ -288,8 +317,12 @@ class _PluginBleConnection implements BleConnection {
     String serviceUuid,
     String characteristicUuid,
   ) async* {
-    if (!(_services[serviceUuid]?.contains(characteristicUuid) ?? false)) {
-      _log.info('$deviceId has no $serviceUuid/$characteristicUuid');
+    if (!_allows(
+      serviceUuid,
+      characteristicUuid,
+      CharacteristicProperty.notify,
+    )) {
+      _log.info('$deviceId does not notify $serviceUuid/$characteristicUuid');
       return;
     }
     final service = BleUuidParser.string(serviceUuid);
@@ -302,6 +335,28 @@ class _PluginBleConnection implements BleConnection {
     if (_closed) return;
     _subscribed.add((service: service, characteristic: characteristic));
     yield* UniversalBle.characteristicValueStream(deviceId, characteristic);
+  }
+
+  @override
+  Future<List<int>?> read(String serviceUuid, String characteristicUuid) {
+    if (_closed ||
+        !_allows(
+          serviceUuid,
+          characteristicUuid,
+          CharacteristicProperty.read,
+        )) {
+      return Future<List<int>?>.value();
+    }
+    return _guard<List<int>?>(
+      'read $characteristicUuid',
+      null,
+      () => UniversalBle.read(
+        deviceId,
+        BleUuidParser.string(serviceUuid),
+        BleUuidParser.string(characteristicUuid),
+        timeout: bleReadTimeout,
+      ),
+    );
   }
 
   @override

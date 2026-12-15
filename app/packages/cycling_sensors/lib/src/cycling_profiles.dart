@@ -20,6 +20,12 @@ const String cyclingPowerServiceUuid = '1818';
 /// Cycling Power Measurement, the characteristic a power meter notifies on.
 const String cyclingPowerMeasurementUuid = '2a63';
 
+/// Battery service.
+const String batteryServiceUuid = '180f';
+
+/// Battery Level, which a sensor answers a read on and may also notify.
+const String batteryLevelUuid = '2a19';
+
 /// The wheel a speed sensor is assumed to be on, in millimetres: 700x25c,
 /// which is what most road and gravel bikes roll on.
 const int defaultWheelCircumferenceMm = 2105;
@@ -62,21 +68,119 @@ const Duration coastingCadenceRepeatAfter = Duration(seconds: 4);
 /// air or in the phone before the wrap makes the arithmetic ambiguous.
 const Duration crankEventClockAmbiguityAfter = Duration(seconds: 60);
 
-/// One beat count out of a Heart Rate Measurement notification.
+/// Whether a strap can tell that it is touching the skin, and whether it is.
+enum SensorContact {
+  /// The strap does not say: flags bit 2 is clear.
+  unsupported,
+
+  /// The strap says it has contact.
+  detected,
+
+  /// The strap says it has lost contact. Its heart rate is then the last beat
+  /// it saw, or zero, and not a reading of anybody.
+  notDetected,
+}
+
+/// One Heart Rate Measurement notification.
+@immutable
+class HeartRateMeasurement {
+  /// Creates a measurement.
+  const HeartRateMeasurement({
+    required this.bpm,
+    this.contact = SensorContact.unsupported,
+    this.energyExpendedKj,
+    this.rrIntervals = const <int>[],
+  });
+
+  /// Beats per minute. A strap with no contact often sends zero.
+  final int bpm;
+
+  /// What the strap says about its contact with the skin.
+  final SensorContact contact;
+
+  /// Energy expended since the strap's counter was last reset, in kilojoules;
+  /// `null` when the packet does not carry it. The field stops at 65535.
+  final int? energyExpendedKj;
+
+  /// The times between successive beats in 1/1024 s, oldest first: the raw
+  /// material of heart rate variability. Often empty, and a strap sending
+  /// many beats a packet may spread them over the next one.
+  final List<int> rrIntervals;
+
+  /// [rrIntervals] as durations.
+  List<Duration> get rrDurations => <Duration>[
+    for (final ticks in rrIntervals)
+      Duration(microseconds: (ticks * 1000000 / 1024).round()),
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HeartRateMeasurement &&
+          other.bpm == bpm &&
+          other.contact == contact &&
+          other.energyExpendedKj == energyExpendedKj &&
+          _listEquals(other.rrIntervals, rrIntervals);
+
+  @override
+  int get hashCode =>
+      Object.hash(bpm, contact, energyExpendedKj, Object.hashAll(rrIntervals));
+
+  @override
+  String toString() =>
+      'HeartRateMeasurement($bpm bpm, contact: ${contact.name}, '
+      'energy: $energyExpendedKj kJ, rr: $rrIntervals)';
+}
+
+/// One Heart Rate Measurement notification.
 ///
-/// Flags bit 0 chooses the width of the value; the energy expended and the
-/// RR intervals that may follow it are not read, and neither are the
-/// sensor-contact bits — a strap that says it has lost contact still reports
-/// the last beat it saw, and the hub's own staleness is the better judge of
-/// whether that is worth showing.
+/// Flags bit 0 chooses the width of the rate, bits 1 and 2 the sensor contact,
+/// bit 3 adds the energy expended (uint16) and bit 4 the RR intervals (uint16
+/// each, to the end of the packet). An odd byte left at the end is ignored.
 ///
 /// Returns `null` for a packet too short to hold what its flags promise.
-int? parseHeartRateMeasurement(List<int> data) {
-  if (data.length < 2) return null;
-  final wide = data[0] & 0x01 != 0;
-  if (!wide) return data[1] & 0xFF;
-  if (data.length < 3) return null;
-  return _uint16(data, 1);
+HeartRateMeasurement? parseHeartRateMeasurement(List<int> data) {
+  if (data.isEmpty) return null;
+  final flags = data[0];
+  final wide = flags & 0x01 != 0;
+  var offset = 1;
+  if (data.length < offset + (wide ? 2 : 1)) return null;
+  final bpm = wide ? _uint16(data, offset) : data[offset] & 0xFF;
+  offset += wide ? 2 : 1;
+  final contact = flags & 0x04 == 0
+      ? SensorContact.unsupported
+      : flags & 0x02 != 0
+      ? SensorContact.detected
+      : SensorContact.notDetected;
+  int? energy;
+  if (flags & 0x08 != 0) {
+    if (data.length < offset + 2) return null;
+    energy = _uint16(data, offset);
+    offset += 2;
+  }
+  final rr = <int>[];
+  if (flags & 0x10 != 0) {
+    for (; offset + 1 < data.length; offset += 2) {
+      rr.add(_uint16(data, offset));
+    }
+  }
+  return HeartRateMeasurement(
+    bpm: bpm,
+    contact: contact,
+    energyExpendedKj: energy,
+    rrIntervals: List<int>.unmodifiable(rr),
+  );
+}
+
+/// The charge left in a sensor's battery, in percent, out of a Battery Level
+/// read or notification.
+///
+/// Returns `null` for an empty packet or a value above 100, which the
+/// specification does not allow and some sensors send anyway.
+int? parseBatteryLevel(List<int> data) {
+  if (data.isEmpty) return null;
+  final level = data[0] & 0xFF;
+  return level > 100 ? null : level;
 }
 
 /// One CSC Measurement notification, as the sensor's own counters.
@@ -528,3 +632,11 @@ int _uint32(List<int> data, int offset) =>
     ((data[offset + 1] & 0xFF) << 8) |
     ((data[offset + 2] & 0xFF) << 16) |
     ((data[offset + 3] & 0xFF) << 24);
+
+bool _listEquals(List<int> a, List<int> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}

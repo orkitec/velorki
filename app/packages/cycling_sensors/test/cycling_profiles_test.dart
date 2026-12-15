@@ -39,41 +39,114 @@ void main() {
   final at = DateTime.utc(2026, 9, 18, 9);
 
   group('heart rate measurement', () {
+    int? bpm(List<int> data) => parseHeartRateMeasurement(data)?.bpm;
+
     test('reads an 8-bit rate', () {
-      expect(parseHeartRateMeasurement(<int>[0x00, 62]), 62);
-      expect(parseHeartRateMeasurement(<int>[0x00, 255]), 255);
+      expect(bpm(<int>[0x00, 62]), 62);
+      expect(bpm(<int>[0x00, 255]), 255);
     });
 
     test('reads a 16-bit rate when flags bit 0 is set', () {
-      expect(parseHeartRateMeasurement(<int>[0x01, 0x2C, 0x01]), 300);
+      expect(bpm(<int>[0x01, 0x2C, 0x01]), 300);
     });
 
-    test('ignores the energy and RR fields that follow', () {
+    test('reads the energy and the RR intervals that follow', () {
       // Flags: 16-bit rate, energy expended present, RR intervals present.
+      final measurement = parseHeartRateMeasurement(<int>[
+        0x19,
+        0x96,
+        0x00,
+        0x40,
+        0x06,
+        0x01,
+        0x02,
+        0x00,
+        0x04,
+      ])!;
+      expect(measurement.bpm, 150);
+      expect(measurement.energyExpendedKj, 0x0640);
+      expect(measurement.rrIntervals, <int>[0x0201, 0x0400]);
+      expect(measurement.rrDurations.last, const Duration(seconds: 1));
+    });
+
+    test('reads RR intervals after an 8-bit rate without energy', () {
+      final measurement = parseHeartRateMeasurement(<int>[
+        0x10,
+        60,
+        0x00,
+        0x04,
+      ])!;
+      expect(measurement.bpm, 60);
+      expect(measurement.energyExpendedKj, isNull);
+      expect(measurement.rrIntervals, <int>[1024]);
+    });
+
+    test('leaves an odd trailing byte out of the RR intervals', () {
       expect(
-        parseHeartRateMeasurement(<int>[
-          0x19,
-          0x96,
-          0x00,
-          0x40,
-          0x06,
-          0x01,
-          0x02,
-        ]),
-        150,
+        parseHeartRateMeasurement(<int>[0x10, 60, 0x00, 0x04, 0x07])!
+            .rrIntervals,
+        <int>[1024],
       );
     });
 
-    test('ignores the sensor contact bits', () {
-      // Contact supported and not detected: still a heart rate.
-      expect(parseHeartRateMeasurement(<int>[0x04, 88]), 88);
-      expect(parseHeartRateMeasurement(<int>[0x06, 88]), 88);
+    test('has no RR intervals when the flag is clear', () {
+      expect(
+        parseHeartRateMeasurement(<int>[0x00, 60, 0x00, 0x04])!.rrIntervals,
+        isEmpty,
+      );
+    });
+
+    test('reads the sensor contact bits', () {
+      expect(
+        parseHeartRateMeasurement(<int>[0x00, 88])!.contact,
+        SensorContact.unsupported,
+      );
+      // Bit 1 alone means nothing without bit 2.
+      expect(
+        parseHeartRateMeasurement(<int>[0x02, 88])!.contact,
+        SensorContact.unsupported,
+      );
+      expect(
+        parseHeartRateMeasurement(<int>[0x04, 88])!.contact,
+        SensorContact.notDetected,
+      );
+      expect(
+        parseHeartRateMeasurement(<int>[0x06, 88])!.contact,
+        SensorContact.detected,
+      );
     });
 
     test('refuses a packet shorter than its flags promise', () {
       expect(parseHeartRateMeasurement(const <int>[]), isNull);
       expect(parseHeartRateMeasurement(<int>[0x00]), isNull);
       expect(parseHeartRateMeasurement(<int>[0x01, 0x96]), isNull);
+      // Energy promised, one byte of it sent.
+      expect(parseHeartRateMeasurement(<int>[0x08, 60, 0x40]), isNull);
+    });
+
+    test('compares by value', () {
+      expect(
+        parseHeartRateMeasurement(<int>[0x16, 60, 0x00, 0x04]),
+        const HeartRateMeasurement(
+          bpm: 60,
+          contact: SensorContact.detected,
+          rrIntervals: <int>[1024],
+        ),
+      );
+    });
+  });
+
+  group('battery level', () {
+    test('reads the percentage', () {
+      expect(parseBatteryLevel(<int>[0]), 0);
+      expect(parseBatteryLevel(<int>[80]), 80);
+      expect(parseBatteryLevel(<int>[100]), 100);
+    });
+
+    test('refuses an empty packet and a value above 100', () {
+      expect(parseBatteryLevel(const <int>[]), isNull);
+      expect(parseBatteryLevel(<int>[101]), isNull);
+      expect(parseBatteryLevel(<int>[0xFF]), isNull);
     });
   });
 

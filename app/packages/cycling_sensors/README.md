@@ -1,7 +1,7 @@
 # cycling_sensors
 
 What a bike's Bluetooth sensors send, turned into the figures a ride shows:
-heart rate, speed and cadence, power.
+heart rate, speed and cadence, power, and the sensors' battery level.
 
 Pure Dart, no Flutter dependency, and no radio: a caller hands in the bytes of
 a notification, from whichever Bluetooth plugin it uses, and gets values back.
@@ -13,9 +13,12 @@ a notification, from whichever Bluetooth plugin it uses, and gets values back.
 const heartRateServiceUuid, heartRateMeasurementUuid;
 const cyclingSpeedCadenceServiceUuid, cscMeasurementUuid;
 const cyclingPowerServiceUuid, cyclingPowerMeasurementUuid;
+const batteryServiceUuid, batteryLevelUuid;
 
 // One packet, as the sensor sent it.
-int? parseHeartRateMeasurement(List<int> data);
+HeartRateMeasurement? parseHeartRateMeasurement(List<int> data);
+  // bpm, contact (SensorContact), energyExpendedKj, rrIntervals (1/1024 s)
+int? parseBatteryLevel(List<int> data); // percent; null above 100
 CscMeasurement? parseCscMeasurement(List<int> data);
 CyclingPowerMeasurement? parseCyclingPowerMeasurement(List<int> data);
 
@@ -43,5 +46,4 @@ between two packets.
   the whole coast, and after 60 s the event clock may have wrapped.
 - A power meter that sends crank counters gives a cadence too.
 
-Not read: the energy and RR intervals of a heart rate packet, and a power
-meter's pedal balance, torque and wheel data.
+Not read: a power meter's pedal balance, torque and wheel data.

@@ -386,4 +386,126 @@ void main() {
       async.flushTimers();
     });
   });
+
+  group('battery', () {
+    test('is read on connecting and reported to the link', () async {
+      gateway.devices.add(
+        FakeBleDevice.strap(id: _deviceId, batteryPercent: 80),
+      );
+      var changes = 0;
+      final ble = BleSensorSource(
+        gateway: gateway,
+        device: _paired(<SensorKind>{SensorKind.heartRate}),
+        wheelCircumferenceM: () => 2.105,
+        onLinkChanged: () => changes++,
+        clock: () => now,
+      );
+      await ble.start();
+      await pumpEventQueue();
+
+      expect(gateway.reads, <String>['$_deviceId|$batteryLevelUuid']);
+      expect(ble.batteryPercent, 80);
+      expect(changes, 2, reason: 'once for the link, once for the battery');
+      await ble.dispose();
+    });
+
+    test('follows the level a sensor notifies', () async {
+      gateway.devices.add(
+        FakeBleDevice.strap(id: _deviceId, batteryPercent: 80),
+      );
+      final ble = source(_paired(<SensorKind>{SensorKind.heartRate}));
+      await ble.start();
+      await pumpEventQueue();
+
+      gateway.battery(_deviceId, 79);
+      await pumpEventQueue();
+      expect(ble.batteryPercent, 79);
+      await ble.dispose();
+    });
+
+    test('keeps the last good level over one out of range', () async {
+      gateway.devices.add(
+        FakeBleDevice.strap(id: _deviceId, batteryPercent: 80),
+      );
+      final ble = source(_paired(<SensorKind>{SensorKind.heartRate}));
+      await ble.start();
+      await pumpEventQueue();
+
+      gateway.battery(_deviceId, 0xFF);
+      await pumpEventQueue();
+      expect(ble.batteryPercent, 80);
+      await ble.dispose();
+    });
+
+    test('is read again now and then from a sensor that never notifies', () {
+      fakeAsync((async) {
+        final device = FakeBleDevice(
+          id: _deviceId,
+          name: 'Strap',
+          serviceUuids: <String>{heartRateServiceUuid},
+          batteryPercent: 90,
+          batteryNotifies: false,
+        );
+        gateway.devices.add(device);
+        final ble = source(_paired(<SensorKind>{SensorKind.heartRate}));
+        unawaited(ble.start());
+        async.flushMicrotasks();
+        expect(ble.batteryPercent, 90);
+
+        // The level drops without a word from the sensor.
+        gateway.battery(_deviceId, 70);
+        async.elapse(bleBatteryRereadEvery - const Duration(seconds: 1));
+        expect(ble.batteryPercent, 90);
+        async.elapse(const Duration(seconds: 1));
+        expect(ble.batteryPercent, 70);
+        expect(gateway.reads, hasLength(2));
+
+        unawaited(ble.dispose());
+        async.flushTimers();
+      });
+    });
+
+    test('is forgotten when the link drops, and read again after', () {
+      fakeAsync((async) {
+        gateway.devices.add(
+          FakeBleDevice.strap(id: _deviceId, batteryPercent: 60),
+        );
+        final ble = source(_paired(<SensorKind>{SensorKind.heartRate}));
+        unawaited(ble.start());
+        async.flushMicrotasks();
+        expect(ble.batteryPercent, 60);
+
+        gateway.drop(_deviceId);
+        async.flushMicrotasks();
+        expect(ble.batteryPercent, isNull);
+
+        async.elapse(bleReconnectBackoff.first);
+        async.flushMicrotasks();
+        expect(ble.isConnected, isTrue);
+        expect(gateway.reads, hasLength(2));
+
+        // Short of the new link's first re-read: the old link's timer, which
+        // would fire before it, is gone.
+        async.elapse(bleBatteryRereadEvery - const Duration(milliseconds: 1));
+        expect(gateway.reads, hasLength(2));
+        async.elapse(const Duration(milliseconds: 1));
+        expect(gateway.reads, hasLength(3));
+        expect(ble.batteryPercent, 60);
+
+        unawaited(ble.dispose());
+        async.flushTimers();
+      });
+    });
+
+    test('is not asked of a device without a battery service', () async {
+      gateway.devices.add(FakeBleDevice.strap(id: _deviceId));
+      final ble = source(_paired(<SensorKind>{SensorKind.heartRate}));
+      await ble.start();
+      await pumpEventQueue();
+
+      expect(gateway.reads, isEmpty);
+      expect(ble.batteryPercent, isNull);
+      await ble.dispose();
+    });
+  });
 }

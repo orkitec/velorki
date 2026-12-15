@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/units/units.dart' as units;
 import '../../../l10n/generated/app_localizations.dart';
 import '../../recording/presentation/recording_format.dart';
@@ -377,8 +378,11 @@ class _PairedTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final status =
-        ref.watch(bleSourcesProvider)[sensor.id] ?? BleLinkStatus.off;
+    final link = ref.watch(bleSourcesProvider)[sensor.id] ?? BleLink.off;
+    final status = link.status;
+    final battery = status == BleLinkStatus.connected
+        ? link.batteryPercent
+        : null;
     final snapshot = ref
         .watch(sensorHubProvider)
         .readingsAt(ref.watch(sensorClockProvider)());
@@ -390,9 +394,18 @@ class _PairedTile extends ConsumerWidget {
       leading: _KindIcons(sensor.kinds),
       title: Text(sensor.name.isEmpty ? l10n.bleUnnamedSensor : sensor.name),
       subtitle: Text(readings.isEmpty ? _statusText(l10n, status) : readings),
-      trailing: PopupMenuButton<void>(
-        itemBuilder: (context) => <PopupMenuEntry<void>>[
-          PopupMenuItem<void>(onTap: onForget, child: Text(l10n.bleForget)),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (battery != null) _BatteryBadge(battery),
+          PopupMenuButton<void>(
+            // Under the button, not over the row: the battery and the
+            // readings stay in sight while the menu is open.
+            position: PopupMenuPosition.under,
+            itemBuilder: (context) => <PopupMenuEntry<void>>[
+              PopupMenuItem<void>(onTap: onForget, child: Text(l10n.bleForget)),
+            ],
+          ),
         ],
       ),
     );
@@ -438,8 +451,67 @@ class _PairedTile extends ConsumerWidget {
   ].where((reading) => reading.isNotEmpty).join(' · ');
 }
 
+/// At or below this a sensor's battery is shown as running low.
+const int bleBatteryLowPercent = 20;
+
+/// A connected sensor's battery: an icon filled to its charge and the
+/// percentage, in the warning colour once it is low.
+class _BatteryBadge extends StatelessWidget {
+  const _BatteryBadge(this.percent);
+
+  final int percent;
+
+  static const List<IconData> _bars = <IconData>[
+    Icons.battery_0_bar,
+    Icons.battery_1_bar,
+    Icons.battery_2_bar,
+    Icons.battery_3_bar,
+    Icons.battery_4_bar,
+    Icons.battery_5_bar,
+    Icons.battery_6_bar,
+    Icons.battery_full,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final low = percent <= bleBatteryLowPercent;
+    final colour = low
+        ? theme.velorki.warning
+        : theme.colorScheme.onSurfaceVariant;
+    return Semantics(
+      label: low
+          ? l10n.bleBatteryLowSemantics(percent)
+          : l10n.bleBatterySemantics(percent),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            low ? Icons.battery_alert : _bars[(percent * 7 / 100).round()],
+            size: 18,
+            color: colour,
+          ),
+          const SizedBox(width: 2),
+          Text(
+            l10n.bleBattery(percent),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colour,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// One small icon per kind, which is how a strap is told from a crank at a
 /// glance.
+///
+/// Two to a line in a list tile's usual leading width, so the first icon sits
+/// on the screen's content edge and every name starts at the same place.
 class _KindIcons extends StatelessWidget {
   const _KindIcons(this.kinds);
 
@@ -456,17 +528,14 @@ class _KindIcons extends StatelessWidget {
   Widget build(BuildContext context) {
     final colour = Theme.of(context).colorScheme.onSurfaceVariant;
     return SizedBox(
-      width: 64,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        mainAxisSize: MainAxisSize.min,
+      width: 40,
+      child: Wrap(
+        spacing: 2,
+        runSpacing: 2,
         children: [
           for (final kind in SensorKind.values)
             if (kinds.contains(kind))
-              Padding(
-                padding: const EdgeInsets.only(left: 2),
-                child: Icon(_icons[kind], size: 18, color: colour),
-              ),
+              Icon(_icons[kind], size: 18, color: colour),
         ],
       ),
     );

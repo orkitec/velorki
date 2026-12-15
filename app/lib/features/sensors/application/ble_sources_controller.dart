@@ -27,6 +27,37 @@ enum BleLinkStatus {
   connected,
 }
 
+/// A paired device's link and the battery it reports, as the Bluetooth
+/// sensors screen shows them.
+@immutable
+class BleLink {
+  /// Creates a link.
+  const BleLink(this.status, {this.batteryPercent});
+
+  /// No link, and nothing trying to make one.
+  static const BleLink off = BleLink(BleLinkStatus.off);
+
+  /// Where the link stands.
+  final BleLinkStatus status;
+
+  /// The charge the device reports, in percent; `null` while it is not
+  /// connected, has no battery service, or has not said yet.
+  final int? batteryPercent;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BleLink &&
+          other.status == status &&
+          other.batteryPercent == batteryPercent;
+
+  @override
+  int get hashCode => Object.hash(status, batteryPercent);
+
+  @override
+  String toString() => 'BleLink(${status.name}, battery: $batteryPercent)';
+}
+
 /// Whether a screen is asking for the paired sensors to be connected right
 /// now.
 ///
@@ -91,14 +122,14 @@ class BleSources extends _$BleSources {
   bool _disposed = false;
 
   @override
-  Map<String, BleLinkStatus> build() {
+  Map<String, BleLink> build() {
     ref.listen(pairedSensorsProvider, (previous, next) => _schedule());
     ref.listen(recordingControllerProvider, (previous, next) => _schedule());
     final live = ref.read(bleLiveProvider)..addListener(_schedule);
     ref.onDispose(() => live.removeListener(_schedule));
     ref.onDispose(_shutdown);
     _schedule();
-    return const <String, BleLinkStatus>{};
+    return const <String, BleLink>{};
   }
 
   /// Resolves once everything asked for so far has been applied. Only the
@@ -108,7 +139,7 @@ class BleSources extends _$BleSources {
 
   /// Where the device with [deviceId] stands.
   BleLinkStatus statusOf(String deviceId) =>
-      state[deviceId] ?? BleLinkStatus.off;
+      (state[deviceId] ?? BleLink.off).status;
 
   void _schedule() {
     _pending = _pending
@@ -167,11 +198,14 @@ class BleSources extends _$BleSources {
 
   void _publish() {
     if (_disposed) return;
-    state = Map<String, BleLinkStatus>.unmodifiable(<String, BleLinkStatus>{
+    state = Map<String, BleLink>.unmodifiable(<String, BleLink>{
       for (final entry in _sources.entries)
         entry.key: entry.value.isConnected
-            ? BleLinkStatus.connected
-            : BleLinkStatus.connecting,
+            ? BleLink(
+                BleLinkStatus.connected,
+                batteryPercent: entry.value.batteryPercent,
+              )
+            : const BleLink(BleLinkStatus.connecting),
     });
   }
 

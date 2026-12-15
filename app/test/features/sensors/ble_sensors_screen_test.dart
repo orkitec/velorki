@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:velorki/app/app_config.dart';
+import 'package:velorki/app/theme.dart';
 import 'package:velorki/features/recording/data/recording_service.dart';
 import 'package:velorki/features/sensors/application/sensor_hub.dart';
 import 'package:velorki/features/sensors/data/ble_gateway.dart';
@@ -42,6 +43,12 @@ Map<String, Object> _wheel() => <String, Object>{
   'name': 'Wheel',
   'kinds': <String>['speed', 'cadence'],
 };
+
+/// The [Semantics] widget that says [label]. The tile merges its children's
+/// semantics into one node, so the label is looked for where it is given.
+Finder _semantics(String label) => find.byWidgetPredicate(
+  (widget) => widget is Semantics && widget.properties.label == label,
+);
 
 void main() {
   late FakeBleGateway gateway;
@@ -187,6 +194,66 @@ void main() {
     );
 
     await finishScan(tester);
+  });
+
+  testWidgets('a connected sensor shows its battery beside its name', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      paired: <Map<String, Object>>[_strap()],
+      devices: <FakeBleDevice>[
+        FakeBleDevice.strap(id: _strapId, batteryPercent: 80),
+      ],
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.bleBattery(80)), findsOneWidget);
+    expect(find.byIcon(Icons.battery_6_bar), findsOneWidget);
+    expect(_semantics(l10n.bleBatterySemantics(80)), findsOneWidget);
+    expectNoClippedText(tester);
+  });
+
+  testWidgets('a low battery is told in the warning colour and in words', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      paired: <Map<String, Object>>[_strap()],
+      devices: <FakeBleDevice>[
+        FakeBleDevice.strap(id: _strapId, batteryPercent: 80),
+      ],
+    );
+    await tester.pumpAndSettle();
+    gateway.battery(_strapId, bleBatteryLowPercent);
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.byType(BleSensorsScreen));
+    final warning = Theme.of(context).velorki.warning;
+    expect(find.byIcon(Icons.battery_6_bar), findsNothing);
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.battery_alert)).color,
+      warning,
+    );
+    expect(
+      tester.widget<Text>(find.text(l10n.bleBattery(20))).style?.color,
+      warning,
+    );
+    expect(_semantics(l10n.bleBatteryLowSemantics(20)), findsOneWidget);
+  });
+
+  testWidgets('a sensor without a battery service shows no battery', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      paired: <Map<String, Object>>[_strap()],
+      devices: <FakeBleDevice>[FakeBleDevice.strap(id: _strapId)],
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.bleConnected), findsOneWidget);
+    expect(find.textContaining('%'), findsNothing);
   });
 
   testWidgets('a paired sensor shows where its link stands', (tester) async {

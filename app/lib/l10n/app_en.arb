@@ -5109,6 +5109,33 @@
   "@bleNotConnected": {
     "description": "State of a paired sensor nothing is connected to, because no ride is recording"
   },
+  "bleBattery": "{percent}%",
+  "@bleBattery": {
+    "description": "A connected sensor's battery charge, shown beside its name",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "bleBatterySemantics": "Battery {percent}%",
+  "@bleBatterySemantics": {
+    "description": "What a screen reader says for a sensor's battery",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "bleBatteryLowSemantics": "Battery low, {percent}%",
+  "@bleBatteryLowSemantics": {
+    "description": "What a screen reader says for a sensor's battery at 20 percent or below",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "blePermissionDenied": "Velorki was not allowed to use Bluetooth.",
   "@blePermissionDenied": {
     "description": "Snack bar shown when the operating system refused the Bluetooth permission"

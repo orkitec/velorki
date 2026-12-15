@@ -6,47 +6,58 @@ import '../domain/ble_profiles.dart';
 /// One device a [FakeBleGateway] pretends is in the room.
 class FakeBleDevice {
   /// Creates a device offering [serviceUuids].
+  ///
+  /// With a [batteryPercent] it also exposes the battery service, which a
+  /// sensor does without advertising it.
   FakeBleDevice({
     required this.id,
     required this.name,
     required this.serviceUuids,
     this.rssi = -55,
+    this.batteryPercent,
+    this.batteryNotifies = true,
   });
 
   /// A heart rate strap.
   factory FakeBleDevice.strap({
     String id = 'strap-1',
     String name = 'Chest Strap',
+    int? batteryPercent,
     int rssi = -55,
   }) => FakeBleDevice(
     id: id,
     name: name,
     serviceUuids: <String>{heartRateServiceUuid},
     rssi: rssi,
+    batteryPercent: batteryPercent,
   );
 
   /// A speed and cadence sensor.
   factory FakeBleDevice.cadence({
     String id = 'cadence-1',
     String name = 'Speed & Cadence',
+    int? batteryPercent,
     int rssi = -60,
   }) => FakeBleDevice(
     id: id,
     name: name,
     serviceUuids: <String>{cyclingSpeedCadenceServiceUuid},
     rssi: rssi,
+    batteryPercent: batteryPercent,
   );
 
   /// A power meter, which counts its crank as well.
   factory FakeBleDevice.power({
     String id = 'power-1',
     String name = 'Power Meter',
+    int? batteryPercent,
     int rssi = -65,
   }) => FakeBleDevice(
     id: id,
     name: name,
     serviceUuids: <String>{cyclingPowerServiceUuid},
     rssi: rssi,
+    batteryPercent: batteryPercent,
   );
 
   /// What the platform calls it.
@@ -60,6 +71,19 @@ class FakeBleDevice {
 
   /// How loud it is, in dBm.
   int rssi;
+
+  /// What its battery reads, in percent; `null` for a device without a
+  /// battery service.
+  int? batteryPercent;
+
+  /// Whether it notifies a change of [batteryPercent] or only answers reads.
+  final bool batteryNotifies;
+
+  /// What [BleConnection.discoverServices] finds on it.
+  Set<String> get exposedServiceUuids => <String>{
+    ...serviceUuids,
+    if (batteryPercent != null) batteryServiceUuid,
+  };
 }
 
 /// A [BleGateway] with scripted devices and notifications that writes down
@@ -109,6 +133,9 @@ class FakeBleGateway implements BleGateway {
   /// Every device id [connect] was called with, in order, including the
   /// retries after a drop.
   final List<String> connects = <String>[];
+
+  /// Every read, as `deviceId|characteristic`, in order.
+  final List<String> reads = <String>[];
 
   final Map<String, StreamController<List<int>>> _channels =
       <String, StreamController<List<int>>>{};
@@ -186,6 +213,17 @@ class FakeBleGateway implements BleGateway {
     final channel = _channels['$deviceId|$serviceUuid|$characteristicUuid'];
     if (channel == null || channel.isClosed) return;
     channel.add(data);
+  }
+
+  /// Sets the battery of [deviceId] to [percent], notifying it where the
+  /// device notifies.
+  void battery(String deviceId, int percent) {
+    final device = deviceOf(deviceId);
+    if (device == null) return;
+    device.batteryPercent = percent;
+    if (device.batteryNotifies) {
+      notify(deviceId, batteryServiceUuid, batteryLevelUuid, <int>[percent]);
+    }
   }
 
   /// Plays one heart rate measurement.
@@ -326,20 +364,35 @@ class _FakeBleConnection implements BleConnection {
   Stream<BleConnectionState> get connectionState => _states.stream;
 
   @override
-  Future<Set<String>> discoverServices() async => _device.serviceUuids;
+  Future<Set<String>> discoverServices() async => _device.exposedServiceUuids;
 
   @override
   Stream<List<int>> notifications(
     String serviceUuid,
     String characteristicUuid,
   ) {
-    if (!_device.serviceUuids.contains(serviceUuid)) {
+    if (!_device.exposedServiceUuids.contains(serviceUuid)) {
+      return const Stream<List<int>>.empty();
+    }
+    if (characteristicUuid == batteryLevelUuid && !_device.batteryNotifies) {
       return const Stream<List<int>>.empty();
     }
     return _gateway
         ._channel(deviceId, serviceUuid, characteristicUuid)
         .stream
         .where((_) => isOpen);
+  }
+
+  @override
+  Future<List<int>?> read(String serviceUuid, String characteristicUuid) async {
+    _gateway.reads.add('$deviceId|$characteristicUuid');
+    if (!isOpen) return null;
+    if (serviceUuid != batteryServiceUuid ||
+        characteristicUuid != batteryLevelUuid) {
+      return null;
+    }
+    final percent = _device.batteryPercent;
+    return percent == null ? null : <int>[percent];
   }
 
   @override

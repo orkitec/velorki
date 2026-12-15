@@ -49,6 +49,7 @@ void main() {
   Future<ProviderContainer> containerWith({
     bool paired = true,
     bool hasRadio = true,
+    int? batteryPercent,
   }) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       if (paired) prefsPairedSensors: _stored(),
@@ -57,7 +58,9 @@ void main() {
     service = FakeRecordingService();
     addTearDown(service.dispose);
     gateway = FakeBleGateway(
-      devices: <FakeBleDevice>[FakeBleDevice.strap(id: _strapId)],
+      devices: <FakeBleDevice>[
+        FakeBleDevice.strap(id: _strapId, batteryPercent: batteryPercent),
+      ],
     );
     addTearDown(gateway.dispose);
     final container = ProviderContainer(
@@ -99,7 +102,7 @@ void main() {
     expect(gateway.connects, <String>[_strapId]);
     expect(registered(container), <String>[bleSensorSourceId(_strapId)]);
     expect(
-      container.read(bleSourcesProvider)[_strapId],
+      container.read(bleSourcesProvider)[_strapId]?.status,
       BleLinkStatus.connected,
     );
 
@@ -224,5 +227,23 @@ void main() {
     await pumpEventQueue();
 
     expect(container.read(sensorHubProvider).heartRateBpm, 151);
+  });
+
+  test('carries the battery a connected device reports', () async {
+    final container = await containerWith(batteryPercent: 55);
+
+    service.emit(_snapshot(status: RecordingStatus.active));
+    await settle(container);
+    expect(
+      container.read(bleSourcesProvider)[_strapId],
+      const BleLink(BleLinkStatus.connected, batteryPercent: 55),
+    );
+
+    gateway.battery(_strapId, 54);
+    await settle(container);
+    expect(container.read(bleSourcesProvider)[_strapId]?.batteryPercent, 54);
+
+    service.emit(_snapshot(status: RecordingStatus.idle));
+    await settle(container);
   });
 }
