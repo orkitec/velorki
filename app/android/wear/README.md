@@ -32,6 +32,11 @@ OS internal track (`wear:qa`) only while the repository variable
 form factor in the Play Console (Test and release → Advanced settings → Form
 factors) first, then set the variable.
 
+The phone offers the watch on Android only when built with
+`--dart-define=VELORKI_WEAR_APP=true` (`release.yml` passes the repository
+variable `WEAR_PUBLIC`): set that once the app is out of the internal track,
+and pass the define to any phone build that should talk to it.
+
 ## The parts
 
 - `WatchProtocol.kt`: the keys and message shapes, and the

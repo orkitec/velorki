@@ -73,8 +73,10 @@ Velorki is live on the App Store and Google Play.
       emulator from adb only; pair a watch (or a Play Store phone image with
       the companion app) and ride once: start on the phone and on the wrist,
       pause, finish, heart rate in the hub, the ongoing activity, the watch
-      woken by the phone's message. Add the Wear OS form factor in the Play
-      Console before the first release uploads to `wear:qa`.
+      woken by the phone's message (phone built with
+      `--dart-define=VELORKI_WEAR_APP=true`). Add the Wear OS form factor in
+      the Play Console before the first release uploads to `wear:qa`; set
+      `WEAR_PUBLIC` once it is public, which shows the watch switch on Android.
 
 ## Still to try on the Android phone
 

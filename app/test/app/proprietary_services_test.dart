@@ -256,16 +256,27 @@ void main() {
       );
     });
 
-    test('the WatchConnectivity gateway on iOS and on Android (Wear OS), '
-        'nothing on a desktop', () async {
+    test('the WatchConnectivity gateway on iOS; on Android only once the '
+        'Wear OS app is out, nothing on a desktop', () async {
       final ios = await _storeBuild(TargetPlatform.iOS);
       expect(ios.read(watchGatewayProvider), isA<PluginWatchGateway>());
       debugDefaultTargetPlatformOverride = null;
       final android = await _storeBuild(TargetPlatform.android);
-      expect(android.read(watchGatewayProvider), isA<PluginWatchGateway>());
+      // The default build; a build with VELORKI_WEAR_APP has the gateway.
+      expect(
+        android.read(watchGatewayProvider),
+        wearAppPublic ? isA<PluginWatchGateway>() : isNull,
+      );
       debugDefaultTargetPlatformOverride = null;
       final macos = await _storeBuild(TargetPlatform.macOS);
       expect(macos.read(watchGatewayProvider), isNull);
+    });
+
+    test('a Wear OS watch is offered on Android only with the app out', () {
+      expect(watchSupportedOn(TargetPlatform.android, wearApp: false), isFalse);
+      expect(watchSupportedOn(TargetPlatform.android, wearApp: true), isTrue);
+      expect(watchSupportedOn(TargetPlatform.iOS), isTrue);
+      expect(watchSupportedOn(TargetPlatform.macOS, wearApp: true), isFalse);
     });
 
     test('the ActivityKit card on iOS, nothing on Android', () async {
