@@ -1,4 +1,9 @@
-• Stopplekken langs je route al tijdens het plannen: kies in Kaartlagen → Stopplekken „Langs de route" en zie drinkwater, cafés, toiletten en meer bij de route die je plant, van start tot finish.
-• „Langs de route" of „In dit gebied" staat nu altijd in Kaartlagen → Stopplekken, elk met een regel die zegt wat het laat zien.
-• De regel met volgende stopplekken tijdens het fietsen heeft nu een eigen schakelaar in Kaartlagen → Stopplekken, eerst uit. Zonder route toont hij de dichtstbijzijnde stopplek van elk soort om je heen.
-• Gesproken aanwijzingen zwijgen tijdens een telefoongesprek.
+• Sneller plannen: alternatieve routes komen ruim twee keer zo snel en rondjes in ongeveer een derde minder tijd, met dezelfde routes als voorheen.
+• Bluetooth-sensoren tonen hun batterijniveau in Instellingen → Sensoren, met een waarschuwing als het bijna leeg is.
+• De cadans zakt naar nul als je stopt met trappen, in plaats van te verdwijnen.
+• De navigatie houdt je positie betrouwbaarder bij op rondjes, heen-en-terugroutes en lange wegen, en brengt je terug naar de route vóór je, niet naar een stuk dat je al gereden hebt.
+• Rotonde-aanwijzingen noemen geen negatieve afslag meer, ook in opgeslagen routes.
+• Rondjes voor Racefiets, Gravel en MTB houden de gekozen fiets.
+• Vragen opent boven de navigatiebalk, zodat de knoppen ook op kleinere telefoons binnen bereik blijven.
+• Namen van dicht bij elkaar liggende routepunten overlappen niet meer in de grafieken van ritten en routes.
+• Downloads tonen hun voortgang als percentage.

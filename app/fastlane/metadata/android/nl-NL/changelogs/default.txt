@@ -1,6 +1,9 @@
-• Stopplekken langs de geplande route: Kaartlagen → Stopplekken → Langs de route
-• Langs de route of In dit gebied, altijd in Kaartlagen, met uitleg
-• Volgende stopplekken tijdens het fietsen: eigen schakelaar, eerst uit; zonder route de stopplekken dichtbij
-• Gesproken aanwijzingen zwijgen tijdens een telefoongesprek
-• Geen spraakengine of geen voor je taal: de steminstellingen zeggen wat je moet installeren
-• Health Connect grijs, met de reden, waar het ontbreekt
+• Alternatieven twee keer zo snel, rondjes in een derde minder tijd
+• Sensorbatterij in Instellingen → Sensoren, met waarschuwing
+• Cadans naar nul als je stopt met trappen
+• Stabielere navigatie op rondjes en heen-en-terug, terug naar de route vóór je
+• Geen negatieve rotonde-afslagen meer
+• Rondjes voor Racefiets, Gravel en MTB houden je fiets
+• Vragen opent boven de navigatiebalk
+• Routepuntnamen dicht bij elkaar overlappen niet meer
+• Downloads in procenten

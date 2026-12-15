@@ -1,4 +1,9 @@
-• Paradas a lo largo de tu ruta ya al planificar: en Capas → Paradas, elige «A lo largo de la ruta» para ver agua potable, cafés, aseos y más cerca de la ruta que planificas, de la salida a la llegada.
-• «A lo largo de la ruta» o «En esta zona» está ahora siempre en Capas → Paradas, cada una con una línea que dice qué muestra.
-• La línea de próximas paradas al pedalear tiene ahora su propio interruptor en Capas → Paradas, apagado al principio. Sin ruta, muestra la parada más cercana de cada tipo a tu alrededor.
-• Los avisos por voz se callan durante una llamada.
+• Planificación más rápida: las rutas alternativas llegan más del doble de rápido y las circulares en un tercio menos de tiempo, con las mismas rutas que antes.
+• Los sensores Bluetooth muestran su nivel de batería en Ajustes → Sensores, con un aviso cuando queda poca.
+• La cadencia baja a cero cuando dejas de pedalear, en lugar de desaparecer.
+• La navegación sigue tu posición con más fiabilidad en circulares, rutas de ida y vuelta y carreteras largas, y te lleva de vuelta a la ruta por delante de ti, no a un tramo que ya has recorrido.
+• Las indicaciones en rotondas ya no anuncian una salida negativa, también en rutas guardadas.
+• Las circulares de Carretera, Gravel y MTB mantienen la bici que elegiste.
+• Preguntar se abre por encima de la barra de navegación, así sus botones quedan a mano en teléfonos pequeños.
+• Los nombres de puntos de paso cercanos ya no se solapan en las gráficas de salidas y rutas.
+• Las descargas muestran su progreso en porcentaje.

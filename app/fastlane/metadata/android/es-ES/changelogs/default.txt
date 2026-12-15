@@ -1,6 +1,9 @@
-• Paradas a lo largo de la ruta planificada: Capas → Paradas → A lo largo de la ruta
-• A lo largo de la ruta o En esta zona, siempre en Capas, explicado
-• Próximas paradas al pedalear: interruptor propio, apagado al principio; sin ruta, las paradas cercanas
-• Avisos por voz callados durante una llamada
-• Sin motor de voz, o sin uno para tu idioma: los ajustes de voz dicen qué instalar
-• Health Connect en gris, con el motivo, donde falta
+• Alternativas el doble de rápidas, circulares en un tercio menos de tiempo
+• Batería de sensores en Ajustes → Sensores, con aviso
+• Cadencia a cero al dejar de pedalear
+• Navegación más estable en circulares e ida y vuelta, de vuelta a la ruta por delante
+• Sin salidas negativas en rotondas
+• Circulares de Carretera, Gravel y MTB mantienen tu bici
+• Preguntar se abre sobre la barra de navegación
+• Puntos de paso cercanos ya no se solapan en gráficas
+• Descargas en porcentaje
