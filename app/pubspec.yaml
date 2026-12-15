@@ -9,7 +9,7 @@ environment:
 dependencies:
   app_links: ^7.2.2
   # Split out of packages/ into orkitec/cycling_sensors.
-  cycling_sensors: ^0.1.0
+  cycling_sensors: ^0.1.1
   dio: ^5.11.1
   drift: ^2.36.0
   file_picker: ^13.4.1

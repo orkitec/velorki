@@ -285,10 +285,10 @@ packages:
     dependency: "direct main"
     description:
       name: cycling_sensors
-      sha256: "081df23966d3250f7b10bc879bfb1f686f8267b752ebee8a9afd3f8c2140c047"
+      sha256: dde6fd0e05b279543f6c2ee2a6e5ac55991e34f43acb7d4577d19211baa538a4
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0"
+    version: "0.1.1"
   dart_style:
     dependency: transitive
     description:

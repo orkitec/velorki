@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cycling_sensors/cycling_sensors.dart';
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -379,20 +380,6 @@ class _PluginBleConnection implements BleConnection {
     _subscribed.clear();
     await _guard('disconnect', null, () => UniversalBle.disconnect(deviceId));
   }
-}
-
-/// A 128-bit uuid from the plugin in the short form Velorki speaks.
-///
-/// Everything in the Bluetooth registry is a 16-bit number inside one fixed
-/// base uuid, so `0000180d-0000-1000-8000-00805f9b34fb` is `180d` and says the
-/// same thing. A uuid outside that base belongs to a manufacturer and is kept
-/// whole.
-String shortBleUuid(String uuid) {
-  final full = uuid.toLowerCase();
-  if (full.length != 36) return full;
-  if (!full.startsWith('0000')) return full;
-  if (!full.endsWith('-0000-1000-8000-00805f9b34fb')) return full;
-  return full.substring(4, 8);
 }
 
 Future<T> _guard<T>(String what, T fallback, Future<T> Function() body) async {
