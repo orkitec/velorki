@@ -13,7 +13,8 @@ name: store assets
 # screenshots and, with `metadata`, the texts of every uploaded language (on
 # that App Store version, on the Play listing); the preview video stays a
 # manual upload. `assets_run_id` uploads the sets an earlier run captured
-# instead of capturing again (artifacts are kept 30 days).
+# instead of capturing again (artifacts are kept 30 days); an upload with
+# `screenshots` and `creative` off sends only the texts and captures nothing.
 on:
   workflow_dispatch:
     inputs:
@@ -134,7 +135,10 @@ jobs:
 
   assets:
     needs: locales
-    if: ${{ inputs.ios && inputs.assets_run_id == '' }}
+    # Not for an upload of only the texts, which needs no screenshots.
+    if: >-
+      ${{ inputs.ios && inputs.assets_run_id == ''
+      && (!inputs.upload || inputs.screenshots || inputs.creative) }}
     runs-on: xcode-27
     # The job's languages and both themes on each of its devices; with the
     # iPhone also the watch shots and, when asked for, the preview, recorded
@@ -464,7 +468,8 @@ jobs:
     if: >-
       ${{ always() && inputs.ios && inputs.upload
       && (needs.assets.result == 'success'
-      || (needs.assets.result == 'skipped' && inputs.assets_run_id != '')) }}
+      || (needs.assets.result == 'skipped' && inputs.assets_run_id != '')
+      || (needs.assets.result == 'skipped' && !inputs.screenshots && !inputs.creative)) }}
     # macOS for sips, which the staging script uses.
     runs-on: xcode-27
     timeout-minutes: 45
@@ -498,7 +503,8 @@ jobs:
 
       # One artifact per set and job (store-assets-ios-iphone-en,
       # -ipad-ipad, -duo-en-duo, ...), merged into one tree.
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - if: ${{ inputs.screenshots || inputs.creative }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: store-assets-ios-*
           merge-multiple: true
@@ -507,6 +513,7 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Stage the screenshots for deliver
+        if: ${{ inputs.screenshots || inputs.creative }}
         working-directory: app
         env:
           STORE_SETS: ${{ inputs.ios_sets }}
@@ -540,6 +547,7 @@ jobs:
           export ASC_KEY_PATH="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
           echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$ASC_KEY_PATH"
           export SCREENSHOTS_PATH="$RUNNER_TEMP/screenshots"
+          mkdir -p "$SCREENSHOTS_PATH"
           bundle exec fastlane ios store_assets
 
       - name: Remove the key
