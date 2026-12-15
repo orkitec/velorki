@@ -8,6 +8,8 @@ environment:
 
 dependencies:
   app_links: ^7.2.2
+  # Split out of packages/ into orkitec/cycling_sensors.
+  cycling_sensors: ^0.1.0
   dio: ^5.11.1
   drift: ^2.36.0
   file_picker: ^13.4.1
@@ -45,7 +47,6 @@ dependencies:
   uuid: ^4.7.0
   yaml: ^3.1.4
   # Workspace members, resolved from packages/ (no version constraint).
-  cycling_sensors:
   velorki_api:
   velorki_brouter:
   velorki_cycle_map:
@@ -173,6 +174,5 @@ workspace:
   - packages/velorki_api
   - packages/velorki_cycle_map
   - packages/velorki_io
-  - packages/cycling_sensors
   - packages/brouter_dart
 

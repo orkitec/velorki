@@ -281,6 +281,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.8"
+  cycling_sensors:
+    dependency: "direct main"
+    description:
+      name: cycling_sensors
+      sha256: "081df23966d3250f7b10bc879bfb1f686f8267b752ebee8a9afd3f8c2140c047"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.0"
   dart_style:
     dependency: transitive
     description:
