@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -46,7 +46,10 @@ const OffRouteGuidance _wayBack = OffRouteGuidance(
 /// A navigation controller that only remembers what it was asked for, so the
 /// banner's buttons can be tapped without a ride behind them.
 class _RecordingNav extends NavigationController {
+  // A fake's counters, read by the test.
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int rejoins = 0;
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int reroutes = 0;
 
   @override

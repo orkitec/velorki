@@ -5,13 +5,17 @@ publish_to: none
 resolution: workspace
 
 environment:
-  sdk: ^3.13.3
+  sdk: ^3.14.3
 
 dependencies:
   gpx: ^2.5.0
   velorki_geo:
     path: ../velorki_geo
-  xml: ^7.1.0
+  # Not 7.2.0: with a default namespace in scope (every GPX has one) its
+  # builder drops the prefix in an element's name, declared or not, so the
+  # gpxtpx: fields package:gpx writes would lose their Garmin namespace.
+  # https://github.com/renggli/dart-xml/issues/226
+  xml: '>=7.1.0 <7.2.0'
 
 dev_dependencies:
   lints: ^6.0.0

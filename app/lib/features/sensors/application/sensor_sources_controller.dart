@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -40,6 +42,7 @@ class SensorSources extends _$SensorSources {
 
   /// Resolves once everything the settings and the recorder have asked for has
   /// been applied. Only the tests need this; the app is happy to let it run.
+  @visibleForTesting
   Future<void> get settled => _pending;
 
   void _schedule() {

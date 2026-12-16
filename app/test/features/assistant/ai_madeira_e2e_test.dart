@@ -3,7 +3,7 @@
 // and the committed gazetteer, sent through the app's RelayClient to the relay
 // mocked at the HTTP layer, whose answers name places of the digest the app
 // actually sent. The fixes go through the real planner and router.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velorki/app/router.dart';

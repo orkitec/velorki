@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:velorki/app/app.dart' show appLocalizationsDelegates;
 import 'package:velorki/app/theme.dart';
 import 'package:velorki/features/shared/presentation/gesture_zone_guard.dart';
 import 'package:velorki/l10n/generated/app_localizations.dart';
@@ -13,7 +14,7 @@ Future<void> _open(WidgetTester tester, {required bool guarded}) async {
     MaterialApp(
       theme: buildLightTheme(),
       locale: testLocale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: guarded ? gestureZoneAppBuilder : null,
       home: Builder(

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:test/test.dart';
 import 'package:velorki_geo/velorki_geo.dart';
 import 'package:velorki_tcx/velorki_tcx.dart';
+import 'package:xml/xml.dart';
 
 /// The shared format fixtures, see `app/test/fixtures/formats/README.md`.
 /// `dart test` runs with the package root as the working directory.
@@ -202,6 +203,74 @@ void main() {
         TcxCodec.decode(untimed).courses.single.coursePoints,
         hasLength(1),
       );
+    });
+
+    // What Strava, Garmin Connect and the schema read: each element by its
+    // namespace and local name, whatever prefix spells it, which the round
+    // trips above, going through our own lenient decoder, would not notice.
+    group('read by namespace', () {
+      const tcx = 'http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2';
+      const extension = 'http://www.garmin.com/xmlschemas/ActivityExtension/v2';
+      const extensionElements = {
+        'LX',
+        'AvgWatts',
+        'MaxWatts',
+        'TPX',
+        'Speed',
+        'Watts',
+      };
+
+      /// Every element of [xml] as `namespace local`, in document order.
+      List<String> resolved(String xml) => [
+        for (final element in XmlDocument.parse(xml).descendantElements)
+          '${element.name.namespaceUri} ${element.name.local}',
+      ];
+
+      /// Speed and power in the activity extension's namespace, everything
+      /// else in TCX's.
+      List<String> expected(String xml) => [
+        for (final element in XmlDocument.parse(xml).descendantElements)
+          '${extensionElements.contains(element.name.local) ? extension : tcx}'
+              ' ${element.name.local}',
+      ];
+
+      test('a ride has speed and power in the activity extension and the '
+          'rest in TCX', () {
+        final xml = TcxCodec.encodeActivity(
+          laps: [
+            TcxLap(
+              startTime: points.first.time!,
+              points: points,
+              totalTimeS: 50,
+              distanceM: 536,
+            ),
+          ],
+        );
+
+        final elements = resolved(xml);
+        expect(elements, expected(xml));
+        expect(
+          elements,
+          containsAll([
+            '$extension LX',
+            '$extension AvgWatts',
+            '$extension MaxWatts',
+            '$extension TPX',
+            '$extension Speed',
+            '$extension Watts',
+            '$tcx HeartRateBpm',
+            '$tcx Cadence',
+          ]),
+        );
+      });
+
+      test('a course does the same', () {
+        final xml = TcxCodec.encodeCourse(name: 'Plan', points: points);
+
+        final elements = resolved(xml);
+        expect(elements, expected(xml));
+        expect(elements, contains('$tcx Course'));
+      });
     });
   });
 

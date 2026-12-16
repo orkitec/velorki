@@ -56,7 +56,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: 3.47.4  # keep in sync with mise.toml and app/.fvmrc
+          flutter-version: 3.50.3  # keep in sync with mise.toml and app/.fvmrc
           cache: true
       - run: flutter pub get
       - run: bash tool/gen.sh
@@ -69,7 +69,7 @@ jobs:
       # own, where the Kotlin compiler can be kept in the traced process.
       - run: flutter build apk --debug --config-only
 
-      - uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           languages: java-kotlin
           build-mode: manual
@@ -79,7 +79,7 @@ jobs:
           ./gradlew --no-daemon --no-build-cache
           -Pkotlin.compiler.execution.strategy=in-process
           :app:compileDebugKotlin :wear:compileDebugKotlin
-      - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: /language:java-kotlin
 
@@ -103,7 +103,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: 3.47.4  # keep in sync with mise.toml and app/.fvmrc
+          flutter-version: 3.50.3  # keep in sync with mise.toml and app/.fvmrc
           cache: true
       - run: flutter pub get
       - run: bash tool/gen.sh
@@ -129,7 +129,7 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/codeql-derived" \
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages"
 
-      - uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           languages: swift
           build-mode: manual
@@ -153,6 +153,6 @@ jobs:
           CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
           "OTHER_SWIFT_FLAGS=\$(inherited) -disable-sandbox"
           build
-      - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: /language:swift

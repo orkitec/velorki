@@ -73,8 +73,10 @@ Velorki is live on the App Store and Google Play.
       emulator from adb only; pair a watch (or a Play Store phone image with
       the companion app) and ride once: start on the phone and on the wrist,
       pause, finish, heart rate in the hub, the ongoing activity, the watch
-      woken by the phone's message. Add the Wear OS form factor in the Play
-      Console before the first release uploads to `wear:qa`.
+      woken by the phone's message (phone built with
+      `--dart-define=VELORKI_WEAR_APP=true`). Add the Wear OS form factor in
+      the Play Console before the first release uploads to `wear:qa`; set
+      `WEAR_PUBLIC` once it is public, which shows the watch switch on Android.
 
 ## Still to try on the Android phone
 
@@ -115,7 +117,7 @@ Everything still unticked in [STORE_CHECKLIST.md](STORE_CHECKLIST.md).
   rd5 delta updates (`Rd5DiffTool` is a stub).
 - The tile grid overlay on the map; the viewport and the planner's
   missing-tiles banner are already wired.
-- **Data hosting before launch**: the mirror is GitHub Releases, which has no
+- **Data hosting**: the mirror is GitHub Releases, which has no
   service commitment and undocumented bandwidth limits. Decided 2026-09-16:
   move `latest.json` and the files to an S3-compatible object store with free
   egress (Cloudflare R2, or Hetzner Object Storage for a German provider),

@@ -169,6 +169,9 @@ None depend on Flutter, so they run and are tested on the desktop Dart VM.
 | `brouter_dart` | the Dart port of the BRouter routing runtime |
 | `velorki_io` | `dart:io` on the phone, an in-memory stand-in for its files in the browser |
 
+What Bluetooth sensors send is read by `cycling_sensors`, which began here and
+is published on pub.dev from `orkitec/cycling_sensors`.
+
 `RoutingBackend` is the seam that keeps the planner free of where a route comes
 from: it only ever calls `route()`.
 

@@ -8,7 +8,7 @@ publish_to: none
 resolution: workspace
 
 environment:
-  sdk: ^3.13.3
+  sdk: ^3.14.3
 
 dependencies:
   brouter_dart:

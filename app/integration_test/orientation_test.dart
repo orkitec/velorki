@@ -4,7 +4,7 @@
 // Flutter's own DeviceOrientation.landscapeLeft is not the same physical turn
 // on iOS and Android, so nothing here expects the rail on a given side: only
 // that it stands on the side the platform says the bottom edge went to.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Empty-state body used by the tabs whose feature lands in a later milestone.
 class PlaceholderBody extends StatelessWidget {

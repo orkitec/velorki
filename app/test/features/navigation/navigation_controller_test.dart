@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show Locale;
 
@@ -109,6 +110,37 @@ SavedRoute _longRoute() => SavedRoute(
   options: const RoutingOptions(),
   turns: const <TurnHint>[TurnHint(pointIndex: 100, kind: TurnKind.end)],
 );
+
+/// A kilometre north, across [apartM] metres, and a kilometre south again.
+SavedRoute _parallelSavedRoute(double apartM) {
+  const legM = 1000.0;
+  final geometry = <TrackPoint>[
+    for (var i = 0; i <= 20; i++) TrackPoint(_at(i * 50.0)),
+    TrackPoint(_at(legM, asideM: apartM)),
+    for (var i = 19; i >= 0; i--) TrackPoint(_at(i * 50.0, asideM: apartM)),
+  ];
+  return SavedRoute(
+    id: 'parallel-${apartM.round()}',
+    name: 'There and back',
+    source: RouteSource.planned,
+    profile: RouteProfile.trekking,
+    createdAt: DateTime.utc(2026, 9, 12),
+    updatedAt: DateTime.utc(2026, 9, 12),
+    distanceM: legM * 2 + apartM,
+    ascentM: 0,
+    descentM: 0,
+    bounds: BoundingBox.fromPoints(<LatLng>[_at(0), _at(legM, asideM: apartM)]),
+    geometryBlob: PackedTrack.encode(geometry),
+    waypoints: <Waypoint>[
+      Waypoint(pos: _at(0)),
+      Waypoint(pos: _at(0, asideM: apartM)),
+    ],
+    options: const RoutingOptions(),
+    turns: <TurnHint>[
+      TurnHint(pointIndex: geometry.length - 1, kind: TurnKind.end),
+    ],
+  );
+}
 
 RouteResult _plannedRoute() => RouteResult(
   geometry: _geometry(),
@@ -680,6 +712,51 @@ void main() {
         reason: 'finding the route again is not worth saying',
       );
     });
+
+    test(
+      'a repeated pass nearer than thirty metres restores the ride',
+      () async {
+        final route = _parallelSavedRoute(60);
+        final h = await _NavHarness.create(saved: route);
+        await h.follow(route.id);
+        await h.ride(300, headingDeg: null);
+
+        // A hundred metres to the outside of the outward pass is a real
+        // departure; continuity quite rightly keeps matching that pass.
+        await h.ride(310, asideM: -100, headingDeg: null);
+        await h.ride(330, asideM: -100, headingDeg: null);
+        expect(h.offRouteState, OffRouteState.guiding);
+
+        // Between the passes, forty metres from the outward one and twenty
+        // from the return one, the rider is physically back within snapping
+        // distance of the plan even though continuity still scores the
+        // outward pass as the match.
+        await h.ride(350, asideM: 40, headingDeg: null);
+
+        expect(h.offRouteState, OffRouteState.onRoute);
+        expect(h.detour, isNull);
+      },
+    );
+
+    test(
+      'fixes nearer a repeated pass than the stray limit are not off route',
+      () async {
+        final route = _parallelSavedRoute(155);
+        final h = await _NavHarness.create(saved: route);
+        await h.follow(route.id);
+        await h.ride(300, headingDeg: null);
+
+        // Ninety metres from the outward pass but only sixty-five from the
+        // return one. Continuity still chooses the outward pass, yet the
+        // geometric distance to the plan is what stray detection must use.
+        await h.ride(310, asideM: 90, headingDeg: null);
+        await h.ride(330, asideM: 90, headingDeg: null);
+
+        expect(h.offRouteState, OffRouteState.onRoute);
+        expect(h.guidance, isNull);
+        expect(h.backend.callCount, 0);
+      },
+    );
   });
 
   group('the rejoin', () {
@@ -1110,6 +1187,48 @@ void main() {
       expect(h.scripted.callCount, greaterThan(asked));
     });
 
+    test(
+      'the detour projection cache is reused, then made again for another',
+      () async {
+        final h = await _NavHarness.create(
+          saved: _savedRoute(),
+          backend: _rejoinBackend(),
+        );
+        await h.follow('route-1');
+        await h.ride(300);
+        await h.driftAway(from: 320);
+        final controller = h.container.read(
+          navigationControllerProvider.notifier,
+        );
+        final first = controller.debugProjectionState();
+        expect(first.detourCumulative, isNotEmpty);
+        expect(first.detourSegment, isNotNull);
+        expect(first.planSegment, isNotNull);
+
+        // Another fix against the same detour uses the same cumulative table:
+        // it is the window around the last segment that moves, not the cache.
+        await h.stray(360, asideM: 1500);
+        final reused = controller.debugProjectionState();
+        expect(
+          identical(reused.detourCumulative, first.detourCumulative),
+          isTrue,
+        );
+
+        final firstDetourKey = h.detour!.key;
+        h.clock.advance(const Duration(seconds: 21));
+        await h.stray(380, asideM: 1500);
+
+        expect(h.detour!.key, isNot(firstDetourKey));
+        final replaced = controller.debugProjectionState();
+        expect(
+          identical(replaced.detourCumulative, first.detourCumulative),
+          isFalse,
+          reason: 'another detour gets cumulative distances of its own',
+        );
+        expect(replaced.detourSegment, isNotNull);
+      },
+    );
+
     test('reaching the plan again drops the branch and carries on', () async {
       final h = await _NavHarness.create(
         saved: _savedRoute(),
@@ -1130,6 +1249,69 @@ void main() {
       expect(h.progress!.alongM, closeTo(700, 5));
       expect(h.speaker.spoken.length, saidSoFar);
     });
+
+    test('dropping the branch clears its projection cache', () async {
+      final h = await _NavHarness.create(
+        saved: _savedRoute(),
+        backend: _rejoinBackend(),
+      );
+      await h.follow('route-1');
+      await h.ride(300);
+      await h.driftAway(from: 320);
+      final controller = h.container.read(
+        navigationControllerProvider.notifier,
+      );
+      expect(controller.debugProjectionState().detourCumulative, isNotEmpty);
+
+      await h.ride(700);
+
+      expect(h.detour, isNull);
+      final projection = controller.debugProjectionState();
+      expect(projection.detourCumulative, isEmpty);
+      expect(projection.detourSegment, isNull);
+      expect(
+        projection.planSegment,
+        isNotNull,
+        reason: 'the plan itself is still being tracked',
+      );
+    });
+
+    test(
+      'reaching the plan before the way back answers installs none',
+      () async {
+        final backend = _PendingBackend();
+        final h = await _NavHarness.create(
+          saved: _savedRoute(),
+          backend: backend,
+        );
+        await h.follow('route-1');
+        await h.ride(300);
+        await h.strayOff(from: 320);
+        h.clock.advance(detourAfter + const Duration(seconds: 1));
+        await h.stray(340);
+        expect(backend.callCount, 1);
+        expect(h.progress!.rerouting, isTrue);
+
+        await h.ride(340);
+
+        expect(h.offRouteState, OffRouteState.onRoute);
+        expect(h.progress!.rerouting, isFalse);
+        expect(backend.cancels.single!.isCancelled, isTrue);
+
+        final query = backend.queries.single;
+        backend.answers.single.complete(
+          _wayBack(
+            query.points.first,
+            query.points.last,
+            haversineMeters(query.points.first, query.points.last) * 1.2,
+          ),
+        );
+        await _NavHarness._settle();
+
+        expect(h.detour, isNull);
+        expect(h.active!.key, 'saved:route-1');
+      },
+    );
 
     test(
       'a router that answers nothing leaves the rider being guided',
@@ -1296,6 +1478,38 @@ void main() {
 
       expect(h.detour!.replacesPlan, isTrue, reason: 'the new route stands');
     });
+
+    test('a requested new route survives finding the plan again', () async {
+      final backend = _PendingBackend();
+      final h = await _NavHarness.create(
+        saved: _savedRoute(),
+        backend: backend,
+      );
+      await h.follow('route-1');
+      await h.ride(300);
+      await h.strayOff(from: 320);
+      expect(backend.callCount, 0, reason: 'no automatic request yet');
+
+      h.container
+          .read(navigationControllerProvider.notifier)
+          .requestFullReroute();
+      await _NavHarness._settle();
+      expect(backend.callCount, 1);
+      expect(h.progress!.rerouting, isTrue);
+
+      await h.ride(340);
+
+      expect(h.offRouteState, OffRouteState.onRoute);
+      expect(backend.cancels.single!.isCancelled, isFalse);
+      expect(h.progress!.rerouting, isTrue);
+
+      backend.answers.single.complete(_detourRoute());
+      await _NavHarness._settle();
+
+      expect(h.detour, isNotNull);
+      expect(h.detour!.replacesPlan, isTrue);
+      expect(h.active!.key, h.detour!.key);
+    });
   });
 
   group('a new route to the destination', () {
@@ -1330,6 +1544,143 @@ void main() {
         _at(1000),
       ]);
       expect(detour.waypoints, h.scripted.queries.single.points);
+    });
+
+    test(
+      'reaching the plan before the re-route answers keeps the plan',
+      () async {
+        final backend = _PendingBackend();
+        final h = await _NavHarness.create(
+          saved: _savedRoute(),
+          backend: backend,
+          preferences: newRoute,
+        );
+        await h.follow('route-1');
+        await h.ride(300);
+        await h.strayOff(from: 320);
+        h.clock.advance(detourAfter + const Duration(seconds: 1));
+        await h.stray(340);
+        expect(backend.callCount, 1);
+        expect(h.progress!.rerouting, isTrue);
+
+        await h.ride(340);
+
+        expect(h.offRouteState, OffRouteState.onRoute);
+        expect(h.progress!.rerouting, isFalse);
+        expect(backend.cancels.single!.isCancelled, isTrue);
+
+        backend.answers.single.complete(_detourRoute());
+        await _NavHarness._settle();
+
+        expect(h.detour, isNull);
+        expect(h.active!.key, 'saved:route-1');
+      },
+    );
+
+    test('a re-route answered as the plan is regained is dropped', () async {
+      final backend = _PendingBackend();
+      final h = await _NavHarness.create(
+        saved: _savedRoute(),
+        backend: backend,
+        preferences: newRoute,
+      );
+      await h.follow('route-1');
+      await h.ride(300);
+      await h.strayOff(from: 320);
+      h.clock.advance(detourAfter + const Duration(seconds: 1));
+      await h.stray(340);
+      expect(backend.callCount, 1);
+      expect(h.progress!.rerouting, isTrue);
+
+      h.service.emit(_snapshot(alongM: 340));
+      backend.answers.single.complete(_detourRoute());
+      await _NavHarness._settle();
+
+      expect(h.offRouteState, OffRouteState.onRoute);
+      expect(backend.cancels.single!.isCancelled, isTrue);
+      expect(h.detour, isNull);
+      expect(h.active!.key, 'saved:route-1');
+    });
+
+    test('the failure retry gap survives finding the plan again', () async {
+      final backend = _PendingBackend();
+      final h = await _NavHarness.create(
+        saved: _savedRoute(),
+        backend: backend,
+        preferences: newRoute,
+      );
+      await h.follow('route-1');
+      await h.ride(300);
+      await h.strayOff(from: 320);
+      h.clock.advance(detourAfter + const Duration(seconds: 1));
+      await h.stray(340);
+      expect(backend.callCount, 1);
+
+      backend.answers.single.completeError(
+        const RoutingException(
+          kind: RoutingErrorKind.network,
+          message: 'offline',
+        ),
+      );
+      await _NavHarness._settle();
+      expect(h.progress!.rerouting, isFalse);
+
+      await h.ride(340);
+      expect(h.offRouteState, OffRouteState.onRoute);
+
+      // Past the 300 m a re-planned departure would suppress, so only the
+      // retry gap decides whether the router is asked again.
+      await h.strayOff(from: 350, asideM: 600);
+      h.clock.advance(const Duration(seconds: 16));
+      await h.stray(370, asideM: 600);
+      expect(
+        backend.callCount,
+        1,
+        reason: 'still inside the thirty-second retry gap',
+      );
+
+      h.clock.advance(const Duration(seconds: 15));
+      await h.stray(390, asideM: 600);
+      expect(backend.callCount, 2);
+    });
+
+    test('a cancelled re-route does not use up the 300 m budget', () async {
+      final backend = _PendingBackend();
+      final h = await _NavHarness.create(
+        saved: _savedRoute(),
+        backend: backend,
+        preferences: newRoute,
+      );
+      await h.follow('route-1');
+      await h.ride(300);
+      await h.strayOff(from: 320);
+      h.clock.advance(detourAfter + const Duration(seconds: 1));
+      await h.stray(340);
+      expect(backend.callCount, 1);
+      final firstFrom = backend.queries.single.points.first;
+
+      await h.ride(340);
+      expect(backend.cancels.single!.isCancelled, isTrue);
+      expect(h.progress!.rerouting, isFalse);
+
+      await h.strayOff(from: 350);
+      h.clock.advance(detourMinTime + const Duration(seconds: 1));
+      final again = _at(360, asideM: 200);
+      await h.stray(360);
+
+      expect(haversineMeters(firstFrom, again), lessThan(replanMovedM));
+      expect(
+        backend.callCount,
+        1,
+        reason: 'still inside the twenty-second re-route gap',
+      );
+
+      h.clock.advance(rerouteGap - detourMinTime);
+      final later = _at(380, asideM: 200);
+      await h.stray(380);
+
+      expect(haversineMeters(firstFrom, later), lessThan(replanMovedM));
+      expect(backend.callCount, 2);
     });
 
     test('noise never re-plans', () async {
@@ -1454,6 +1805,30 @@ _ScriptedBackend _rejoinBackend({
     haversineMeters(q.points.first, target) * multiple,
   );
 });
+
+/// A router whose answers the test completes by hand.
+class _PendingBackend implements RoutingBackend {
+  /// Every query that arrived, in order.
+  final List<RouteQuery> queries = <RouteQuery>[];
+
+  /// The cancellation token each query came with.
+  final List<CancelToken?> cancels = <CancelToken?>[];
+
+  /// The completer behind each query, in the same order.
+  final List<Completer<RouteResult>> answers = <Completer<RouteResult>>[];
+
+  /// How often [route] was called.
+  int get callCount => queries.length;
+
+  @override
+  Future<RouteResult> route(RouteQuery q, {CancelToken? cancel}) {
+    queries.add(q);
+    cancels.add(cancel);
+    final answer = Completer<RouteResult>();
+    answers.add(answer);
+    return answer.future;
+  }
+}
 
 /// A router that answers from a script and remembers what it was asked.
 class _ScriptedBackend implements RoutingBackend {

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -319,6 +319,55 @@ void main() {
       expect(
         _container(tester).read(smartLoopControllerProvider).request!.profile,
         'velorki-mtb',
+      );
+    });
+
+    testWidgets('the chosen bike survives the loop, "Another" and "Done"', (
+      tester,
+    ) async {
+      await _openSheet(tester);
+
+      await tester.tap(
+        _inSheet(find.widgetWithText(ChoiceChip, l10n.profileFastbike)),
+      );
+      await tester.pumpAndSettle();
+      await _make(tester);
+
+      RouteProfile plannerProfile() =>
+          _container(tester).read(plannerControllerProvider).options.profile;
+      expect(
+        _container(tester).read(smartLoopControllerProvider).request!.profile,
+        RouteProfile.fastbike.engineName,
+      );
+      expect(plannerProfile(), RouteProfile.fastbike);
+      expect(
+        tester
+            .widget<ChoiceChip>(
+              _inSheet(find.widgetWithText(ChoiceChip, l10n.profileFastbike)),
+            )
+            .selected,
+        isTrue,
+      );
+
+      await tester.tap(
+        _inSheet(find.widgetWithText(OutlinedButton, l10n.loopAnother)),
+      );
+      await tester.pumpAndSettle();
+      expect(plannerProfile(), RouteProfile.fastbike);
+
+      await tester.tap(
+        _inSheet(find.widgetWithText(FilledButton, l10n.loopDone)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(SmartLoopSheet), findsNothing);
+      expect(plannerProfile(), RouteProfile.fastbike);
+      expect(
+        tester
+            .widget<ChoiceChip>(
+              find.widgetWithText(ChoiceChip, l10n.profileFastbike),
+            )
+            .selected,
+        isTrue,
       );
     });
 

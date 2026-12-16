@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -184,6 +184,8 @@ Future<Widget> _wrap(
   final prefs = await SharedPreferences.getInstance();
   return ProviderScope(
     overrides: [
+      // The test's root scope, not a nested one.
+      // ignore: riverpod_lint/scoped_providers_should_specify_dependencies
       sharedPreferencesProvider.overrideWithValue(prefs),
       ...overrides,
     ],

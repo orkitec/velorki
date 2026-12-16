@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show listEquals, visibleForTesting;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -136,6 +136,8 @@ List<ElevationSample> guidedRouteProfile(Ref ref) {
     case FollowNone():
       return const <ElevationSample>[];
     case FollowSaved(:final id):
+      // Watched, the followed route's entry stays alive with this provider.
+      // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
       final route = ref.watch(savedRouteProvider(id)).value;
       return route == null
           ? const <ElevationSample>[]
@@ -155,6 +157,8 @@ GuidedRoute? guidedRoute(Ref ref) {
   final follow = ref.watch(recordingControllerProvider.select((s) => s.follow));
   if (follow is FollowNone) return null;
   if (follow is FollowSaved) {
+    // Watched, the followed route's entry stays alive with this provider.
+    // ignore: riverpod_lint/only_use_keep_alive_inside_keep_alive
     final route = ref.watch(savedRouteProvider(follow.id)).value;
     if (route == null) return null;
     final line = route.geometry.map((p) => p.pos).toList(growable: false);
@@ -331,6 +335,22 @@ class NavigationController extends _$NavigationController {
   /// every fix is projected onto the plan.
   List<double> _planCumulative = const <double>[];
 
+  /// The segment and exact along-route position of the plan the rider was
+  /// last matched to, the middle of the next projection's window. Unlike
+  /// [_planAlongM], this keeps moving with every projected fix, on or off the
+  /// route, because it is the continuity reference for the geometric match
+  /// rather than the rider's last genuinely on-route position.
+  int? _planSegment;
+  double? _planProjectionAlongM;
+
+  /// Identity of the detour the projection cache belongs to, the distances
+  /// from the start of its branch to each of the branch's points, and the
+  /// segment and along-route position of it the rider was last matched to.
+  String? _detourKey;
+  List<double> _detourCumulative = const <double>[];
+  int? _detourSegment;
+  double? _detourProjectionAlongM;
+
   /// The plan's waypoints, how far along it each one is, and the ones the
   /// rider has not reached yet.
   List<LatLng> _machinePlanWaypoints = const <LatLng>[];
@@ -377,6 +397,11 @@ class NavigationController extends _$NavigationController {
 
   /// Whether a routing request is out right now.
   bool _rerouting = false;
+
+  /// Whether finding the plan again makes the request in flight pointless.
+  /// A way back, or a re-plan asked for as one, is obsolete once the rider
+  /// is back on the plan; a whole new route they asked for outright is not.
+  bool _cancelOnRestore = false;
 
   /// Cancels the request in flight.
   CancelToken? _cancel;
@@ -429,6 +454,8 @@ class NavigationController extends _$NavigationController {
 
   void _refresh() => state = _compute();
 
+  // A reading for the stop-on-the-way sheet, not state to rebuild on.
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   /// How far along the route the rider chose they have ridden, in metres:
   /// where they were last matched to it. `null` while nothing is being
   /// guided, or while the ride follows a route re-planned to its destination
@@ -437,6 +464,16 @@ class NavigationController extends _$NavigationController {
     if (_planKey == null || _machineKey != _planKey) return null;
     return _planAlongM;
   }
+
+  /// The projection caches as the tests need to see them: the detour's
+  /// cumulative distances, and the segment each line was last matched to.
+  @visibleForTesting
+  ({List<double> detourCumulative, int? detourSegment, int? planSegment})
+  debugProjectionState() => (
+    detourCumulative: _detourCumulative,
+    detourSegment: _detourSegment,
+    planSegment: _planSegment,
+  );
 
   /// Works out the progress for whatever the recorder, the settings and the
   /// route say right now.
@@ -469,14 +506,17 @@ class NavigationController extends _$NavigationController {
       _planKey = chosen.key;
       if (rideId != null) _rideId = rideId;
       _planAlongM = 0;
+      _planSegment = null;
+      _planProjectionAlongM = null;
       _detours = 0;
       _offRouteState = OffRouteState.onRoute;
       _guidance = null;
       _rejoinAskedOffM = double.infinity;
       _rejoinTargetM = null;
       _replannedAt = null;
-      _cancelRouting();
+      _resetRouting();
       _setDetour(null);
+      _resetDetourProjection();
     }
 
     // The plan is the route the rider chose, unless the ride was re-planned
@@ -488,6 +528,8 @@ class NavigationController extends _$NavigationController {
       _machineKey = plan.key;
       _machine = OffRouteMachine(line: plan.line);
       _planCumulative = cumulativeDistances(plan.line);
+      _planSegment = null;
+      _planProjectionAlongM = null;
       _machinePlanWaypoints = plan.waypoints;
       _stopAlongs = stopAlongs(plan.line, _planCumulative, plan.waypoints);
       _stopsAhead = const <LatLng>[];
@@ -524,6 +566,7 @@ class NavigationController extends _$NavigationController {
       position,
       now: now,
       accuracyM: snapshot.accuracyM,
+      headingDeg: snapshot.headingDeg,
     );
     _progress = progress;
     final cues = _announcer!.update(
@@ -568,41 +611,51 @@ class NavigationController extends _$NavigationController {
   ) {
     final machine = _machine;
     if (machine == null) return;
-    final onPlan = projectOnLine(
+    final onPlan = projectOnLineWindowed(
       plan.line,
       position,
       cumulative: _planCumulative,
+      lastSegment: _planSegment,
+      lastAlongM: _planProjectionAlongM,
+      headingDeg: snapshot.headingDeg,
     );
+    _planSegment = onPlan.segment;
+    _planProjectionAlongM = onPlan.alongM;
     // Only a fix that is really on the plan moves the rider along it: a
     // rejoin is aimed from the last corner they actually rode. The same gate
     // the machine restores on, so the two never disagree about where the
     // rider stands.
-    if (onPlan.distanceM <= snapThresholdM(snapshot.accuracyM)) {
+    if (onPlan.nearestDistanceM <= snapThresholdM(snapshot.accuracyM)) {
       _planAlongM = onPlan.alongM;
     }
 
     final decision = machine.update(
       position: position,
-      distanceFromRouteM: onPlan.distanceM,
+      distanceFromRouteM: onPlan.nearestDistanceM,
       alongM: _planAlongM,
       speedMps: snapshot.speedMps,
       headingDeg: snapshot.headingDeg,
       now: now,
       mode: mode,
       alongNowM: onPlan.alongM,
-      distanceFromDetourM: detour == null
-          ? null
-          : projectOnLine(detour.branch, position).distanceM,
+      distanceFromDetourM: _detourDistanceM(
+        detour,
+        position,
+        snapshot.headingDeg,
+      ),
       accuracyM: snapshot.accuracyM,
     );
     _offRouteState = decision.state;
     _guidance = decision.guidance;
 
     // Back on the plan: the branch has done its job, whether or not it ever
-    // reached its own rejoin point.
-    if (decision.restored && detour != null) {
-      _cancelRouting();
-      _setDetour(null);
+    // reached its own rejoin point. So has any automatic routing back to it.
+    if (decision.restored) {
+      if (_rerouting && _cancelOnRestore) _cancelRouting();
+      if (detour != null) {
+        _setDetour(null);
+        _resetDetourProjection();
+      }
     }
     if (decision.speakGuidance && decision.guidance != null) _pulse(now);
     if (decision.speakGuidance &&
@@ -642,6 +695,49 @@ class NavigationController extends _$NavigationController {
         }
         _startFullReroute(plan, position, now, fromDeparture: true);
     }
+  }
+
+  /// How far [position] is from the nearest point of the branch of [detour],
+  /// or `null` when there is no detour.
+  ///
+  /// The branch is a route being followed fix by fix exactly as the plan is,
+  /// so it gets the same treatment: its cumulative distances are computed once
+  /// for the detour and the search starts in a window around the last match.
+  /// Another detour, or none, starts that cache over.
+  double? _detourDistanceM(
+    GuidedRoute? detour,
+    LatLng position,
+    double? headingDeg,
+  ) {
+    if (detour == null) {
+      _resetDetourProjection();
+      return null;
+    }
+    if (detour.key != _detourKey) {
+      _detourKey = detour.key;
+      _detourCumulative = cumulativeDistances(detour.branch);
+      _detourSegment = null;
+      _detourProjectionAlongM = null;
+    }
+    final projection = projectOnLineWindowed(
+      detour.branch,
+      position,
+      cumulative: _detourCumulative,
+      lastSegment: _detourSegment,
+      lastAlongM: _detourProjectionAlongM,
+      headingDeg: headingDeg,
+    );
+    _detourSegment = projection.segment;
+    _detourProjectionAlongM = projection.alongM;
+    return projection.nearestDistanceM;
+  }
+
+  /// Drops the detour projection cache.
+  void _resetDetourProjection() {
+    _detourKey = null;
+    _detourCumulative = const <double>[];
+    _detourSegment = null;
+    _detourProjectionAlongM = null;
   }
 
   /// Adds the controller's own fields to [progress], which the navigator
@@ -761,7 +857,12 @@ class NavigationController extends _$NavigationController {
         ?.lastPosition;
     if (plan == null || position == null) return;
     _lastAttemptAt = null;
-    _startFullReroute(plan, position, ref.read(navigationClockProvider)());
+    _startFullReroute(
+      plan,
+      position,
+      ref.read(navigationClockProvider)(),
+      cancelOnRestore: false,
+    );
     _refresh();
   }
 
@@ -823,6 +924,7 @@ class NavigationController extends _$NavigationController {
     _lastAttemptAt = now;
     _gap = rerouteGap;
     _rerouting = true;
+    _cancelOnRestore = true;
     final generation = ++_generation;
     final token = CancelToken();
     _cancel = token;
@@ -952,6 +1054,7 @@ class NavigationController extends _$NavigationController {
   void _rejoined(int generation, GuidedRoute plan, _Rejoin? best) {
     if (generation != _generation) return;
     _rerouting = false;
+    _cancelOnRestore = false;
     _cancel = null;
     if (best == null) {
       _refresh();
@@ -1009,19 +1112,21 @@ class NavigationController extends _$NavigationController {
   /// end of the ride. The answer takes the plan's place.
   ///
   /// [fromDeparture] marks the re-plan leaving the route asked for, with
-  /// [RerouteMode.newRoute], so the next one waits for [replanMovedM].
+  /// [RerouteMode.newRoute], so once it is adopted the next one waits for
+  /// [replanMovedM].
   void _startFullReroute(
     GuidedRoute plan,
     LatLng position,
     DateTime now, {
     bool fromDeparture = false,
+    bool cancelOnRestore = true,
   }) {
     final backend = _backendFor(now);
     if (backend == null) return;
-    if (fromDeparture) _replannedAt = position;
     _lastAttemptAt = now;
     _gap = rerouteGap;
     _rerouting = true;
+    _cancelOnRestore = cancelOnRestore;
     final generation = ++_generation;
     final token = CancelToken();
     _cancel = token;
@@ -1042,7 +1147,14 @@ class NavigationController extends _$NavigationController {
       backend
           .route(query, cancel: token)
           .then(
-            (result) => _replanned(generation, plan, points, result),
+            (result) => _replanned(
+              generation,
+              plan,
+              points,
+              result,
+              fromDeparture: fromDeparture,
+              departure: position,
+            ),
             onError: (Object error) => _routingFailed(generation, error),
           ),
     );
@@ -1053,10 +1165,13 @@ class NavigationController extends _$NavigationController {
     int generation,
     GuidedRoute plan,
     List<LatLng> waypoints,
-    RouteResult result,
-  ) {
+    RouteResult result, {
+    required bool fromDeparture,
+    required LatLng departure,
+  }) {
     if (generation != _generation) return;
     _rerouting = false;
+    _cancelOnRestore = false;
     _cancel = null;
     final line = result.positions;
     // A one-point answer is no route; the next fix asks again.
@@ -1065,7 +1180,10 @@ class NavigationController extends _$NavigationController {
       return;
     }
     _detours++;
+    if (fromDeparture) _replannedAt = departure;
     _planAlongM = 0;
+    _planSegment = null;
+    _planProjectionAlongM = null;
     _offRouteState = OffRouteState.onRoute;
     _guidance = null;
     _rejoinAskedOffM = double.infinity;
@@ -1091,6 +1209,7 @@ class NavigationController extends _$NavigationController {
   void _routingFailed(int generation, Object error) {
     if (generation != _generation) return;
     _rerouting = false;
+    _cancelOnRestore = false;
     _cancel = null;
     debugPrint('Navigation: re-route failed: $error');
     _lastAttemptAt = ref.read(navigationClockProvider)();
@@ -1127,12 +1246,20 @@ class NavigationController extends _$NavigationController {
     ref.read(voiceMutedForRideProvider.notifier).reset();
   }
 
-  /// Gives up on the request in flight and forgets the back-off.
+  /// Gives up on the request in flight. The retry pacing stays where it is:
+  /// finding the plan again does not make the router answer any faster.
   void _cancelRouting() {
     _cancel?.cancel('the route changed');
     _cancel = null;
     _generation++;
     _rerouting = false;
+    _cancelOnRestore = false;
+  }
+
+  /// Gives up on the request in flight and forgets the back-off, as a new
+  /// route or ride does.
+  void _resetRouting() {
+    _cancelRouting();
     _lastAttemptAt = null;
     _gap = rerouteGap;
   }
@@ -1186,7 +1313,7 @@ class NavigationController extends _$NavigationController {
   }
 
   void _forget() {
-    _cancelRouting();
+    _resetRouting();
     _rejoinFrom = null;
     _rejoinAskedOffM = double.infinity;
     _rejoinTargetM = null;
@@ -1198,6 +1325,9 @@ class NavigationController extends _$NavigationController {
     _planKey = null;
     _machineKey = null;
     _planCumulative = const <double>[];
+    _planSegment = null;
+    _planProjectionAlongM = null;
+    _resetDetourProjection();
     _machinePlanWaypoints = const <LatLng>[];
     _stopAlongs = const <double>[];
     _stopsAhead = const <LatLng>[];

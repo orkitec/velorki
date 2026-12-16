@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// How long the chrome of a tab takes to slide in.
 const Duration tabChromeSlideDuration = Duration(milliseconds: 200);

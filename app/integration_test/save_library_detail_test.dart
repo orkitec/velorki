@@ -9,7 +9,7 @@
 // The route is saved into the app's real drift database on the device, so the
 // name carries a timestamp: the emulator keeps its data between runs and two
 // runs must not collide.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';

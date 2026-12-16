@@ -242,6 +242,10 @@ jobs:
       # repository variable WEAR_RELEASE set to true, once the Wear OS form
       # factor is added to the Play listing; it is built either way.
       WEAR_RELEASE: ${{ vars.WEAR_RELEASE == 'true' && 'true' || 'false' }}
+      # The phone shows the watch switch on Android only with WEAR_PUBLIC
+      # true: set it once the Wear OS app is out of the internal track,
+      # because the phone's build is the one promoted to production.
+      WEAR_PUBLIC: ${{ vars.WEAR_PUBLIC == 'true' && 'true' || 'false' }}
       TAG: ${{ needs.version.outputs.tag }}
       VERSION_NAME: ${{ needs.version.outputs.version_name }}
       BUILD_NUMBER: ${{ needs.version.outputs.build_number }}
@@ -258,7 +262,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: 3.47.4  # keep in sync with mise.toml and app/.fvmrc
+          flutter-version: 3.50.3  # keep in sync with mise.toml and app/.fvmrc
           cache: true
       - run: flutter pub get
       - run: bash tool/gen.sh
@@ -389,8 +393,10 @@ jobs:
         if: ${{ env.HAVE_SECRETS == 'true' && (env.DRY_RUN == 'true' || steps.play.outputs.uploaded != 'true' || steps.ghrelease.outputs.create == 'true') }}
         run: |
           flutter build appbundle --release --dart-define-from-file=env/prod.json \
+            --dart-define=VELORKI_WEAR_APP="$WEAR_PUBLIC" \
             --build-name="$VERSION_NAME" --build-number="$BUILD_NUMBER"
           flutter build apk --release --dart-define-from-file=env/prod.json \
+            --dart-define=VELORKI_WEAR_APP="$WEAR_PUBLIC" \
             --build-name="$VERSION_NAME" --build-number="$BUILD_NUMBER"
 
       - name: Build debug (no secrets)
@@ -401,7 +407,7 @@ jobs:
 
       - name: GitHub Release
         if: ${{ steps.ghrelease.outputs.create == 'true' }}
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           # A dispatch runs on a branch, so the tag is named explicitly.
           tag_name: ${{ env.TAG }}
@@ -512,7 +518,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: 3.47.4  # keep in sync with mise.toml and app/.fvmrc
+          flutter-version: 3.50.3  # keep in sync with mise.toml and app/.fvmrc
           cache: true
 
       - run: flutter pub get

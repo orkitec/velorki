@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The typeface of headlines and big figures: a condensed grotesk, so a
 /// six-digit distance reads at a glance on the handlebar.

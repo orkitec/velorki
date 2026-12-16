@@ -21,6 +21,8 @@ class ActiveTab extends _$ActiveTab {
   @override
   String build() => plannerRoute;
 
+  // Read by screens building mid-change, beside the tab in state.
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   /// The tab that was on screen before the current one, or `null` before
   /// any change: a screen built for the first time in the middle of a change
   /// (its tab's first visit) learns from this what it is arriving from.

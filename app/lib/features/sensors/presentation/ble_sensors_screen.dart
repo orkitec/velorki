@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/units/units.dart' as units;
 import '../../../l10n/generated/app_localizations.dart';
 import '../../recording/presentation/recording_format.dart';
@@ -47,13 +48,22 @@ class BleSensorsScreen extends ConsumerStatefulWidget {
   ConsumerState<BleSensorsScreen> createState() => _BleSensorsScreenState();
 }
 
-class _BleSensorsScreenState extends ConsumerState<BleSensorsScreen> {
+class _BleSensorsScreenState extends ConsumerState<BleSensorsScreen>
+    with WidgetsBindingObserver {
   /// What the scan has heard so far, newest reading of each device.
   final Map<String, BleAdvertisement> _found = <String, BleAdvertisement>{};
 
   StreamSubscription<BleAdvertisement>? _scan;
   Timer? _scanTimer;
   bool _scanning = false;
+
+  /// Freshness is a wall-clock fact, so a sensor that falls silent needs a
+  /// rebuild even though its silence itself never arrives as a packet. The
+  /// timer is one shot at the earliest reading's staleness deadline rather
+  /// than a poll, and it is stopped while the app is not active.
+  Timer? _freshnessTimer;
+  int? _freshnessDeadlineUs;
+  bool _appActive = true;
 
   /// The device being connected to for its services, while a tap is pairing.
   String? _pairing;
@@ -67,10 +77,13 @@ class _BleSensorsScreenState extends ConsumerState<BleSensorsScreen> {
   void initState() {
     super.initState();
     _live = ref.read(bleLiveProvider)..acquire();
+    WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _cancelFreshnessTimer();
     _scanTimer?.cancel();
     unawaited(_scan?.cancel());
     _live.release();
@@ -78,8 +91,25 @@ class _BleSensorsScreenState extends ConsumerState<BleSensorsScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _appActive = true;
+      // The freshness clock went on while the app was away, so the first
+      // frame back has to judge the readings against it again.
+      if (mounted) setState(() {});
+      return;
+    }
+    _appActive = false;
+    _cancelFreshnessTimer();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final sensors = ref.watch(sensorHubProvider);
+    final now = ref.watch(sensorClockProvider)();
+    final fresh = sensors.readingsAt(now);
+    _syncFreshnessTimer(fresh, now);
     final paired = ref.watch(pairedSensorsProvider);
     final pairedIds = <String>{for (final sensor in paired) sensor.id};
     final found = <BleAdvertisement>[
@@ -152,6 +182,42 @@ class _BleSensorsScreenState extends ConsumerState<BleSensorsScreen> {
         ],
       ),
     );
+  }
+
+  /// Keeps the screen moving while anything fresh can go stale, with one
+  /// timer for the earliest deadline rather than a poll. The timer is stopped
+  /// again as soon as nothing is being shown, and while the app is inactive.
+  void _syncFreshnessTimer(SensorSnapshot snapshot, DateTime now) {
+    DateTime? earliest;
+    for (final kind in SensorKind.values) {
+      final at = snapshot.timestampOf(kind);
+      if (at != null && (earliest == null || at.isBefore(earliest))) {
+        earliest = at;
+      }
+    }
+    final deadline = !_appActive || earliest == null
+        ? null
+        : earliest.add(sensorStaleness);
+    if (deadline == null) {
+      _cancelFreshnessTimer();
+      return;
+    }
+
+    final deadlineUs = deadline.microsecondsSinceEpoch;
+    if (_freshnessTimer != null && _freshnessDeadlineUs == deadlineUs) return;
+    _cancelFreshnessTimer();
+    _freshnessDeadlineUs = deadlineUs;
+    final wait = deadline.difference(now) + const Duration(milliseconds: 1);
+    _freshnessTimer = Timer(wait.isNegative ? Duration.zero : wait, () {
+      _freshnessTimer = null;
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _cancelFreshnessTimer() {
+    _freshnessTimer?.cancel();
+    _freshnessTimer = null;
+    _freshnessDeadlineUs = null;
   }
 
   /// Asks for what a scan needs and then listens for [bleScanDuration].
@@ -312,9 +378,14 @@ class _PairedTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final status =
-        ref.watch(bleSourcesProvider)[sensor.id] ?? BleLinkStatus.off;
-    final snapshot = ref.watch(sensorHubProvider).readingsAt(DateTime.now());
+    final link = ref.watch(bleSourcesProvider)[sensor.id] ?? BleLink.off;
+    final status = link.status;
+    final battery = status == BleLinkStatus.connected
+        ? link.batteryPercent
+        : null;
+    final snapshot = ref
+        .watch(sensorHubProvider)
+        .readingsAt(ref.watch(sensorClockProvider)());
     final live = snapshot.liveSourceIds.contains(bleSensorSourceId(sensor.id));
     final readings = live
         ? _readings(l10n, ref.watch(unitSystemProvider), snapshot)
@@ -323,9 +394,18 @@ class _PairedTile extends ConsumerWidget {
       leading: _KindIcons(sensor.kinds),
       title: Text(sensor.name.isEmpty ? l10n.bleUnnamedSensor : sensor.name),
       subtitle: Text(readings.isEmpty ? _statusText(l10n, status) : readings),
-      trailing: PopupMenuButton<void>(
-        itemBuilder: (context) => <PopupMenuEntry<void>>[
-          PopupMenuItem<void>(onTap: onForget, child: Text(l10n.bleForget)),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (battery != null) _BatteryBadge(battery),
+          PopupMenuButton<void>(
+            // Under the button, not over the row: the battery and the
+            // readings stay in sight while the menu is open.
+            position: PopupMenuPosition.under,
+            itemBuilder: (context) => <PopupMenuEntry<void>>[
+              PopupMenuItem<void>(onTap: onForget, child: Text(l10n.bleForget)),
+            ],
+          ),
         ],
       ),
     );
@@ -371,8 +451,67 @@ class _PairedTile extends ConsumerWidget {
   ].where((reading) => reading.isNotEmpty).join(' · ');
 }
 
+/// At or below this a sensor's battery is shown as running low.
+const int bleBatteryLowPercent = 20;
+
+/// A connected sensor's battery: an icon filled to its charge and the
+/// percentage, in the warning colour once it is low.
+class _BatteryBadge extends StatelessWidget {
+  const _BatteryBadge(this.percent);
+
+  final int percent;
+
+  static const List<IconData> _bars = <IconData>[
+    Icons.battery_0_bar,
+    Icons.battery_1_bar,
+    Icons.battery_2_bar,
+    Icons.battery_3_bar,
+    Icons.battery_4_bar,
+    Icons.battery_5_bar,
+    Icons.battery_6_bar,
+    Icons.battery_full,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final low = percent <= bleBatteryLowPercent;
+    final colour = low
+        ? theme.velorki.warning
+        : theme.colorScheme.onSurfaceVariant;
+    return Semantics(
+      label: low
+          ? l10n.bleBatteryLowSemantics(percent)
+          : l10n.bleBatterySemantics(percent),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            low ? Icons.battery_alert : _bars[(percent * 7 / 100).round()],
+            size: 18,
+            color: colour,
+          ),
+          const SizedBox(width: 2),
+          Text(
+            l10n.bleBattery(percent),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colour,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// One small icon per kind, which is how a strap is told from a crank at a
 /// glance.
+///
+/// Two to a line in a list tile's usual leading width, so the first icon sits
+/// on the screen's content edge and every name starts at the same place.
 class _KindIcons extends StatelessWidget {
   const _KindIcons(this.kinds);
 
@@ -389,17 +528,14 @@ class _KindIcons extends StatelessWidget {
   Widget build(BuildContext context) {
     final colour = Theme.of(context).colorScheme.onSurfaceVariant;
     return SizedBox(
-      width: 64,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        mainAxisSize: MainAxisSize.min,
+      width: 40,
+      child: Wrap(
+        spacing: 2,
+        runSpacing: 2,
         children: [
           for (final kind in SensorKind.values)
             if (kinds.contains(kind))
-              Padding(
-                padding: const EdgeInsets.only(left: 2),
-                child: Icon(_icons[kind], size: 18, color: colour),
-              ),
+              Icon(_icons[kind], size: 18, color: colour),
         ],
       ),
     );

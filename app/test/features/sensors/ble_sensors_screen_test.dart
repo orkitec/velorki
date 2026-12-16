@@ -1,16 +1,19 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:velorki/app/app_config.dart';
+import 'package:velorki/app/theme.dart';
 import 'package:velorki/features/recording/data/recording_service.dart';
+import 'package:velorki/features/sensors/application/sensor_hub.dart';
 import 'package:velorki/features/sensors/data/ble_gateway.dart';
 import 'package:velorki/features/sensors/data/paired_sensors.dart';
 import 'package:velorki/features/sensors/data/sensor_settings.dart';
 import 'package:velorki/features/sensors/domain/ble_profiles.dart';
 import 'package:velorki/features/sensors/domain/sensor_reading.dart';
+import 'package:velorki/features/sensors/domain/sensor_snapshot.dart';
 import 'package:velorki/features/sensors/presentation/ble_sensors_screen.dart';
 import 'package:velorki/features/sensors/testing/fake_ble_gateway.dart';
 
@@ -19,6 +22,13 @@ import '../recording/support/fakes.dart';
 
 const String _strapId = 'aa:bb';
 const String _wheelId = 'ee:ff';
+
+/// A clock the test winds forward by hand.
+class _Clock {
+  DateTime now = DateTime.utc(2026, 9, 18, 9);
+
+  void advance(Duration by) => now = now.add(by);
+}
 
 String _stored(List<Map<String, Object>> devices) => jsonEncode(devices);
 
@@ -34,6 +44,12 @@ Map<String, Object> _wheel() => <String, Object>{
   'kinds': <String>['speed', 'cadence'],
 };
 
+/// The [Semantics] widget that says [label]. The tile merges its children's
+/// semantics into one node, so the label is looked for where it is given.
+Finder _semantics(String label) => find.byWidgetPredicate(
+  (widget) => widget is Semantics && widget.properties.label == label,
+);
+
 void main() {
   late FakeBleGateway gateway;
   late FakeRecordingService service;
@@ -44,7 +60,9 @@ void main() {
     List<FakeBleDevice> devices = const <FakeBleDevice>[],
     bool permitted = true,
     bool on = true,
+    _Clock? clock,
   }) async {
+    final sensorClock = clock ?? _Clock();
     SharedPreferences.setMockInitialValues(<String, Object>{
       if (paired.isNotEmpty) prefsPairedSensors: _stored(paired),
     });
@@ -58,6 +76,7 @@ void main() {
         sharedPreferencesProvider.overrideWithValue(prefs),
         recordingServiceProvider.overrideWithValue(service),
         bleGatewayProvider.overrideWithValue(gateway),
+        sensorClockProvider.overrideWithValue(() => sensorClock.now),
       ],
     );
     addTearDown(container.dispose);
@@ -177,6 +196,66 @@ void main() {
     await finishScan(tester);
   });
 
+  testWidgets('a connected sensor shows its battery beside its name', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      paired: <Map<String, Object>>[_strap()],
+      devices: <FakeBleDevice>[
+        FakeBleDevice.strap(id: _strapId, batteryPercent: 80),
+      ],
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.bleBattery(80)), findsOneWidget);
+    expect(find.byIcon(Icons.battery_6_bar), findsOneWidget);
+    expect(_semantics(l10n.bleBatterySemantics(80)), findsOneWidget);
+    expectNoClippedText(tester);
+  });
+
+  testWidgets('a low battery is told in the warning colour and in words', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      paired: <Map<String, Object>>[_strap()],
+      devices: <FakeBleDevice>[
+        FakeBleDevice.strap(id: _strapId, batteryPercent: 80),
+      ],
+    );
+    await tester.pumpAndSettle();
+    gateway.battery(_strapId, bleBatteryLowPercent);
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.byType(BleSensorsScreen));
+    final warning = Theme.of(context).velorki.warning;
+    expect(find.byIcon(Icons.battery_6_bar), findsNothing);
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.battery_alert)).color,
+      warning,
+    );
+    expect(
+      tester.widget<Text>(find.text(l10n.bleBattery(20))).style?.color,
+      warning,
+    );
+    expect(_semantics(l10n.bleBatteryLowSemantics(20)), findsOneWidget);
+  });
+
+  testWidgets('a sensor without a battery service shows no battery', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      paired: <Map<String, Object>>[_strap()],
+      devices: <FakeBleDevice>[FakeBleDevice.strap(id: _strapId)],
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.bleConnected), findsOneWidget);
+    expect(find.textContaining('%'), findsNothing);
+  });
+
   testWidgets('a paired sensor shows where its link stands', (tester) async {
     await pump(
       tester,
@@ -188,6 +267,69 @@ void main() {
     expect(find.text('Chest Strap'), findsOneWidget);
     // The screen holds the link open while it is on screen.
     expect(find.text(l10n.bleConnected), findsOneWidget);
+  });
+
+  testWidgets(
+    'a reading that stops arriving expires while the screen is open',
+    (tester) async {
+      final clock = _Clock();
+      await pump(
+        tester,
+        paired: <Map<String, Object>>[_wheel()],
+        devices: <FakeBleDevice>[FakeBleDevice.cadence(id: _wheelId)],
+        clock: clock,
+      );
+
+      // The first crank packet only sets the counters; the second is 90 rpm.
+      gateway.crank(_wheelId, 90);
+      await tester.pump();
+      clock.advance(const Duration(milliseconds: 700));
+      gateway.crank(_wheelId, 90);
+      await tester.pump();
+      // One pump delivers the stream event; the next rebuilds the tile with it.
+      await tester.pump();
+      expect(find.text(l10n.unitRpm('90')), findsOneWidget);
+
+      // Nothing more arrives. The next tick past the staleness window takes the
+      // old cadence off the tile rather than holding it forever.
+      clock.advance(sensorStaleness + const Duration(seconds: 1));
+      await tester.pump(sensorStaleness + const Duration(milliseconds: 2));
+
+      expect(find.text(l10n.unitRpm('90')), findsNothing);
+      expect(find.text(l10n.bleConnected), findsOneWidget);
+    },
+  );
+
+  testWidgets('the freshness timer is cancelled while the app is inactive', (
+    tester,
+  ) async {
+    final clock = _Clock();
+    await pump(
+      tester,
+      paired: <Map<String, Object>>[_wheel()],
+      devices: <FakeBleDevice>[FakeBleDevice.cadence(id: _wheelId)],
+      clock: clock,
+    );
+
+    gateway.crank(_wheelId, 90);
+    await tester.pump();
+    clock.advance(const Duration(milliseconds: 700));
+    gateway.crank(_wheelId, 90);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(l10n.unitRpm('90')), findsOneWidget);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    clock.advance(sensorStaleness + const Duration(seconds: 1));
+    await tester.pump(sensorStaleness + const Duration(milliseconds: 2));
+
+    // Had the timer lived through the inactive time it would have fired by
+    // now and taken the stale reading down.
+    expect(find.text(l10n.unitRpm('90')), findsOneWidget);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(find.text(l10n.unitRpm('90')), findsNothing);
   });
 
   testWidgets('forgetting removes it from the list and the preferences', (

@@ -1,6 +1,9 @@
-• Haltes le long de l'itinéraire prévu : Calques → Haltes → Le long du parcours
-• Le long du parcours ou Dans cette zone, toujours dans Calques, expliqué
-• Prochaines haltes en roulant : interrupteur à part, désactivé au départ ; sans itinéraire, les haltes proches
-• Annonces vocales muettes pendant un appel
-• Pas de synthèse vocale, ou pas pour ta langue : les réglages de la voix disent quoi installer
-• Health Connect grisé, avec la raison, s'il manque
+• Alternatives deux fois plus rapides, boucles en un tiers de temps en moins
+• Batterie des capteurs dans Réglages → Capteurs, avec alerte
+• Cadence à zéro quand vous arrêtez de pédaler
+• Navigation plus stable sur boucles et allers-retours, vers l'itinéraire devant vous
+• Plus de sortie négative aux ronds-points
+• Boucles Route, Gravel et VTT gardent votre vélo
+• Demander s'ouvre au-dessus de la barre
+• Points de passage proches lisibles dans les graphiques
+• Téléchargements en pourcentage

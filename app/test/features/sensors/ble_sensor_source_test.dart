@@ -4,11 +4,31 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velorki/features/sensors/data/ble_sensor_source.dart';
 import 'package:velorki/features/sensors/data/paired_sensors.dart';
+import 'package:velorki/features/sensors/domain/ble_profiles.dart';
 import 'package:velorki/features/sensors/domain/sensor_reading.dart';
 import 'package:velorki/features/sensors/domain/sensor_source.dart';
 import 'package:velorki/features/sensors/testing/fake_ble_gateway.dart';
 
 const String _deviceId = 'aa:bb:cc';
+
+/// One crank turn at 90 rpm, in the sensor's 1/1024 s ticks.
+const int _turn90 = 683;
+
+List<int> _le16(int value) => <int>[value & 0xFF, (value >> 8) & 0xFF];
+
+List<int> _crankPacket(int revolutions, int eventTime) => <int>[
+  0x02,
+  ..._le16(revolutions),
+  ..._le16(eventTime),
+];
+
+List<int> _powerCrankPacket(int powerW, int revolutions, int eventTime) =>
+    <int>[
+      ..._le16(0x20),
+      ..._le16(powerW),
+      ..._le16(revolutions),
+      ..._le16(eventTime),
+    ];
 
 PairedSensor _paired(Set<SensorKind> kinds) =>
     PairedSensor(id: _deviceId, name: 'Strap', kinds: kinds);
@@ -128,6 +148,147 @@ void main() {
     await ble.dispose();
   });
 
+  test('a coasting speed and cadence crank reports zero', () async {
+    gateway.devices.add(FakeBleDevice.cadence(id: _deviceId));
+    final ble = source(
+      _paired(<SensorKind>{SensorKind.speed, SensorKind.cadence}),
+    );
+    final readings = <SensorReading>[];
+    ble.readings.listen(readings.add);
+    await ble.start();
+
+    void notify(List<int> packet) => gateway.notify(
+      _deviceId,
+      cyclingSpeedCadenceServiceUuid,
+      cscMeasurementUuid,
+      packet,
+    );
+
+    notify(_crankPacket(40, 0));
+    await pumpEventQueue();
+    now = now.add(const Duration(seconds: 1));
+    notify(_crankPacket(41, _turn90));
+    await pumpEventQueue();
+
+    var cadences = readings
+        .where((reading) => reading.kind == SensorKind.cadence)
+        .map((reading) => reading.value)
+        .toList();
+    expect(cadences, hasLength(1));
+    expect(cadences.single, closeTo(90, 0.5));
+
+    // Four seconds with the same crank event time is not a coast yet.
+    for (var second = 2; second <= 5; second++) {
+      now = now.add(const Duration(seconds: 1));
+      notify(_crankPacket(41, _turn90));
+      await pumpEventQueue();
+      expect(
+        readings.where((reading) => reading.kind == SensorKind.cadence),
+        hasLength(1),
+        reason: 'second $second',
+      );
+    }
+
+    now = now.add(const Duration(seconds: 1));
+    notify(_crankPacket(41, _turn90));
+    await pumpEventQueue();
+
+    cadences = readings
+        .where((reading) => reading.kind == SensorKind.cadence)
+        .map((reading) => reading.value)
+        .toList();
+    expect(cadences, hasLength(2));
+    expect(cadences.last, 0);
+
+    // The coasting zero is repeated only often enough to stay fresh, not at
+    // the sensor's packet rate.
+    for (var repeat = 0; repeat < 3; repeat++) {
+      now = now.add(const Duration(seconds: 1));
+      notify(_crankPacket(41, _turn90));
+      await pumpEventQueue();
+    }
+    expect(
+      readings.where((reading) => reading.kind == SensorKind.cadence),
+      hasLength(2),
+    );
+    now = now.add(const Duration(seconds: 1));
+    notify(_crankPacket(41, _turn90));
+    await pumpEventQueue();
+    cadences = readings
+        .where((reading) => reading.kind == SensorKind.cadence)
+        .map((reading) => reading.value)
+        .toList();
+    expect(cadences, hasLength(3));
+    expect(cadences.last, 0);
+    await ble.dispose();
+  });
+
+  test('a coasting power-meter crank reports zero cadence', () async {
+    gateway.devices.add(FakeBleDevice.power(id: _deviceId));
+    final ble = source(
+      _paired(<SensorKind>{SensorKind.power, SensorKind.cadence}),
+    );
+    final readings = <SensorReading>[];
+    ble.readings.listen(readings.add);
+    await ble.start();
+
+    void notify(List<int> packet) => gateway.notify(
+      _deviceId,
+      cyclingPowerServiceUuid,
+      cyclingPowerMeasurementUuid,
+      packet,
+    );
+
+    notify(_powerCrankPacket(210, 12, 0));
+    await pumpEventQueue();
+    now = now.add(const Duration(seconds: 1));
+    notify(_powerCrankPacket(215, 13, _turn90));
+    await pumpEventQueue();
+
+    // Four unchanged seconds are not yet a coast; the fifth is.
+    for (var duplicate = 0; duplicate < 4; duplicate++) {
+      now = now.add(const Duration(seconds: 1));
+      notify(_powerCrankPacket(0, 13, _turn90));
+      await pumpEventQueue();
+    }
+    expect(
+      readings.where((reading) => reading.kind == SensorKind.cadence),
+      hasLength(1),
+    );
+    now = now.add(const Duration(seconds: 1));
+    notify(_powerCrankPacket(0, 13, _turn90));
+    await pumpEventQueue();
+
+    var cadences = readings
+        .where((reading) => reading.kind == SensorKind.cadence)
+        .map((reading) => reading.value)
+        .toList();
+    expect(cadences, hasLength(2));
+    expect(cadences.first, closeTo(90, 0.5));
+    expect(cadences.last, 0);
+
+    // The coasting zero is repeated only often enough to stay fresh.
+    for (var repeat = 0; repeat < 3; repeat++) {
+      now = now.add(const Duration(seconds: 1));
+      notify(_powerCrankPacket(0, 13, _turn90));
+      await pumpEventQueue();
+    }
+    expect(
+      readings.where((reading) => reading.kind == SensorKind.cadence),
+      hasLength(2),
+    );
+    now = now.add(const Duration(seconds: 1));
+    notify(_powerCrankPacket(0, 13, _turn90));
+    await pumpEventQueue();
+    cadences = readings
+        .where((reading) => reading.kind == SensorKind.cadence)
+        .map((reading) => reading.value)
+        .toList();
+    expect(cadences, hasLength(3));
+    expect(cadences.last, 0);
+    await ble.dispose();
+  });
+
   test('subscribes to nothing the device does not have', () async {
     // Paired as a strap, but the device only has the power service.
     gateway.devices.add(FakeBleDevice.power(id: _deviceId));
@@ -223,6 +384,128 @@ void main() {
       async.flushMicrotasks();
       expect(gateway.connects, hasLength(1));
       async.flushTimers();
+    });
+  });
+
+  group('battery', () {
+    test('is read on connecting and reported to the link', () async {
+      gateway.devices.add(
+        FakeBleDevice.strap(id: _deviceId, batteryPercent: 80),
+      );
+      var changes = 0;
+      final ble = BleSensorSource(
+        gateway: gateway,
+        device: _paired(<SensorKind>{SensorKind.heartRate}),
+        wheelCircumferenceM: () => 2.105,
+        onLinkChanged: () => changes++,
+        clock: () => now,
+      );
+      await ble.start();
+      await pumpEventQueue();
+
+      expect(gateway.reads, <String>['$_deviceId|$batteryLevelUuid']);
+      expect(ble.batteryPercent, 80);
+      expect(changes, 2, reason: 'once for the link, once for the battery');
+      await ble.dispose();
+    });
+
+    test('follows the level a sensor notifies', () async {
+      gateway.devices.add(
+        FakeBleDevice.strap(id: _deviceId, batteryPercent: 80),
+      );
+      final ble = source(_paired(<SensorKind>{SensorKind.heartRate}));
+      await ble.start();
+      await pumpEventQueue();
+
+      gateway.battery(_deviceId, 79);
+      await pumpEventQueue();
+      expect(ble.batteryPercent, 79);
+      await ble.dispose();
+    });
+
+    test('keeps the last good level over one out of range', () async {
+      gateway.devices.add(
+        FakeBleDevice.strap(id: _deviceId, batteryPercent: 80),
+      );
+      final ble = source(_paired(<SensorKind>{SensorKind.heartRate}));
+      await ble.start();
+      await pumpEventQueue();
+
+      gateway.battery(_deviceId, 0xFF);
+      await pumpEventQueue();
+      expect(ble.batteryPercent, 80);
+      await ble.dispose();
+    });
+
+    test('is read again now and then from a sensor that never notifies', () {
+      fakeAsync((async) {
+        final device = FakeBleDevice(
+          id: _deviceId,
+          name: 'Strap',
+          serviceUuids: <String>{heartRateServiceUuid},
+          batteryPercent: 90,
+          batteryNotifies: false,
+        );
+        gateway.devices.add(device);
+        final ble = source(_paired(<SensorKind>{SensorKind.heartRate}));
+        unawaited(ble.start());
+        async.flushMicrotasks();
+        expect(ble.batteryPercent, 90);
+
+        // The level drops without a word from the sensor.
+        gateway.battery(_deviceId, 70);
+        async.elapse(bleBatteryRereadEvery - const Duration(seconds: 1));
+        expect(ble.batteryPercent, 90);
+        async.elapse(const Duration(seconds: 1));
+        expect(ble.batteryPercent, 70);
+        expect(gateway.reads, hasLength(2));
+
+        unawaited(ble.dispose());
+        async.flushTimers();
+      });
+    });
+
+    test('is forgotten when the link drops, and read again after', () {
+      fakeAsync((async) {
+        gateway.devices.add(
+          FakeBleDevice.strap(id: _deviceId, batteryPercent: 60),
+        );
+        final ble = source(_paired(<SensorKind>{SensorKind.heartRate}));
+        unawaited(ble.start());
+        async.flushMicrotasks();
+        expect(ble.batteryPercent, 60);
+
+        gateway.drop(_deviceId);
+        async.flushMicrotasks();
+        expect(ble.batteryPercent, isNull);
+
+        async.elapse(bleReconnectBackoff.first);
+        async.flushMicrotasks();
+        expect(ble.isConnected, isTrue);
+        expect(gateway.reads, hasLength(2));
+
+        // Short of the new link's first re-read: the old link's timer, which
+        // would fire before it, is gone.
+        async.elapse(bleBatteryRereadEvery - const Duration(milliseconds: 1));
+        expect(gateway.reads, hasLength(2));
+        async.elapse(const Duration(milliseconds: 1));
+        expect(gateway.reads, hasLength(3));
+        expect(ble.batteryPercent, 60);
+
+        unawaited(ble.dispose());
+        async.flushTimers();
+      });
+    });
+
+    test('is not asked of a device without a battery service', () async {
+      gateway.devices.add(FakeBleDevice.strap(id: _deviceId));
+      final ble = source(_paired(<SensorKind>{SensorKind.heartRate}));
+      await ble.start();
+      await pumpEventQueue();
+
+      expect(gateway.reads, isEmpty);
+      expect(ble.batteryPercent, isNull);
+      await ble.dispose();
     });
   });
 }

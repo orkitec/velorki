@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -52,6 +52,8 @@ class _FixedSync extends CloudSyncController {
   _FixedSync(this._status);
 
   final CloudSyncStatus _status;
+  // A fake's counter, read by the test.
+  // ignore: riverpod_lint/avoid_public_notifier_properties
   int resumes = 0;
 
   @override

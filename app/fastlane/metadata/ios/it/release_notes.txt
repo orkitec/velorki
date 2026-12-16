@@ -1,4 +1,9 @@
-• Soste lungo il percorso già mentre pianifichi: in Livelli → Soste scegli "Lungo il percorso" per vedere acqua potabile, bar, bagni e altro vicino al percorso che stai pianificando, dalla partenza all'arrivo.
-• "Lungo il percorso" o "In questa zona" ora è sempre in Livelli → Soste, ognuno con una riga che dice cosa mostra.
-• La riga delle prossime soste mentre pedali ha ora un interruttore tutto suo in Livelli → Soste, spento all'inizio. Senza percorso mostra la sosta più vicina di ogni tipo intorno a te.
-• Le istruzioni vocali tacciono durante una telefonata.
+• Pianificazione più veloce: i percorsi alternativi arrivano più del doppio più in fretta e gli anelli in circa un terzo di tempo in meno, con gli stessi percorsi di prima.
+• I sensori Bluetooth mostrano il livello della batteria in Opzioni → Sensori, con un avviso quando è bassa.
+• La cadenza scende a zero quando smetti di pedalare, invece di sparire.
+• La navigazione segue la tua posizione in modo più affidabile su anelli, percorsi di andata e ritorno e strade lunghe, e ti riporta sul percorso davanti a te, non su un tratto già fatto.
+• Le indicazioni nelle rotatorie non annunciano più un'uscita negativa, anche nei percorsi salvati.
+• Gli anelli Corsa, Gravel e MTB mantengono la bici scelta.
+• Chiedi si apre sopra la barra di navigazione, così i suoi pulsanti restano a portata di mano sui telefoni più piccoli.
+• I nomi dei punti di passaggio vicini non si sovrappongono più nei grafici di giri e percorsi.
+• I download mostrano l'avanzamento in percentuale.

@@ -1,6 +1,9 @@
-• Soste lungo il percorso pianificato: Livelli → Soste → Lungo il percorso
-• Lungo il percorso o In questa zona, sempre in Livelli, spiegato
-• Prossime soste mentre pedali: interruttore proprio, spento all'inizio; senza percorso, le soste vicine
-• Istruzioni vocali mute durante una telefonata
-• Nessuna sintesi vocale, o nessuna per la tua lingua: le impostazioni della voce dicono cosa installare
-• Health Connect in grigio, con il motivo, dove manca
+• Alternative due volte più veloci, anelli in un terzo di tempo in meno
+• Batteria dei sensori in Opzioni → Sensori, con avviso
+• Cadenza a zero quando smetti di pedalare
+• Navigazione più stabile su anelli e andata e ritorno, verso il percorso davanti a te
+• Niente uscite negative nelle rotatorie
+• Anelli Corsa, Gravel e MTB mantengono la tua bici
+• Chiedi si apre sopra la barra di navigazione
+• Punti di passaggio vicini non si sovrappongono nei grafici
+• Download in percentuale

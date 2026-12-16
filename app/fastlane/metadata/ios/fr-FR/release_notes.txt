@@ -1,4 +1,9 @@
-• Les haltes le long de ton itinéraire dès la préparation : dans Calques → Haltes, choisis « Le long du parcours » pour voir eau potable, cafés, toilettes et plus encore près de l'itinéraire que tu prépares, du départ à l'arrivée.
-• « Le long du parcours » ou « Dans cette zone » est désormais toujours dans Calques → Haltes, chacun avec une ligne qui dit ce qu'il montre.
-• La ligne des prochaines haltes en roulant a maintenant son propre interrupteur dans Calques → Haltes, désactivé au départ. Sans itinéraire, elle montre la halte la plus proche de chaque type autour de toi.
-• Les annonces vocales se taisent pendant un appel téléphonique.
+• Planification plus rapide : les itinéraires alternatifs arrivent plus de deux fois plus vite et les boucles en un tiers de temps en moins, avec les mêmes itinéraires qu'avant.
+• Les capteurs Bluetooth affichent leur niveau de batterie dans Réglages → Capteurs, avec un avertissement quand il est bas.
+• La cadence tombe à zéro quand vous arrêtez de pédaler, au lieu de disparaître.
+• La navigation garde votre position plus sûrement sur les boucles, les allers-retours et les longues routes, et vous ramène sur l'itinéraire devant vous, pas sur une partie déjà parcourue.
+• Les indications aux ronds-points n'annoncent plus de sortie négative, y compris dans les itinéraires enregistrés.
+• Les boucles Route, Gravel et VTT gardent le vélo choisi.
+• Demander s'ouvre au-dessus de la barre de navigation, pour que ses boutons restent à portée sur les petits téléphones.
+• Les noms de points de passage proches ne se chevauchent plus dans les graphiques des sorties et des itinéraires.
+• Les téléchargements affichent leur progression en pourcentage.

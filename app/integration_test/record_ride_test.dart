@@ -18,7 +18,7 @@
 // POST_NOTIFICATIONS prompt and the battery-optimisation settings page, which
 // are system UI outside the Flutter tree. The three gateways behind those
 // dialogs are faked for the same reason.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';

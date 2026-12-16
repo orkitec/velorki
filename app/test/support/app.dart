@@ -1,8 +1,9 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:velorki/app/app.dart' show appLocalizationsDelegates;
 import 'package:velorki/app/shell_layout.dart';
 import 'package:velorki/app/theme.dart';
 import 'package:velorki/features/shared/presentation/gesture_zone_guard.dart';
@@ -71,7 +72,7 @@ MaterialApp testApp({required Widget home, ThemeData? theme, Locale? locale}) =>
     MaterialApp(
       theme: theme ?? buildLightTheme(),
       locale: locale ?? testLocale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: _appBuilder,
       home: home,
@@ -86,7 +87,7 @@ MaterialApp testRouterApp({
 }) => MaterialApp.router(
   theme: theme ?? buildLightTheme(),
   locale: locale ?? testLocale,
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: appLocalizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   builder: _appBuilder,
   routerConfig: routerConfig,

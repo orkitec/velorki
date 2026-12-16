@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:velorki/features/navigation/application/route_geometry.dart';
 import 'package:fl_chart/fl_chart.dart' show LineChart;
 import 'package:flutter/services.dart';
@@ -3254,6 +3254,10 @@ void main() {
     final manrope = FontLoader('Manrope')
       ..addFont(rootBundle.load('assets/fonts/Manrope-Medium.ttf'));
     await manrope.load();
+    // Loading a font sends a system-fonts change that schedules a relayout
+    // a moment later; wait for it and run it before the screen is pumped.
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
     // The view agrees with the surface, so the sheet's fractions are real.
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     addTearDown(tester.view.resetPhysicalSize);

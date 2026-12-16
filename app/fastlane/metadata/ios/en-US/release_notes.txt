@@ -1,4 +1,9 @@
-• Stops along your route while you plan: in Layers → Stops, pick "Along the route" to see water, cafés, toilets and more near the route you are planning, from start to finish.
-• "Along the route" or "In this area" is now always in Layers → Stops, each with a line saying what it shows.
-• The line of next stops on the ride screen now has its own switch in Layers → Stops, off at first. Without a route, it lists the nearest stop of each kind around you.
-• Spoken directions stay quiet during a phone call.
+• Faster planning: alternative routes come more than twice as fast and loops in about a third less time, with the same routes as before.
+• Bluetooth sensors show their battery level in Settings → Sensors, with a warning when it runs low.
+• Cadence drops to zero when you stop pedalling, instead of disappearing.
+• Navigation keeps its place more reliably on loops, out-and-back routes and long roads, and leads you back to the route ahead of you, not to a part you have already ridden.
+• Roundabout directions no longer announce a negative exit, in saved routes too.
+• Road, Gravel and MTB loops keep the bike you chose.
+• Ask opens above the navigation bar, so its buttons stay in reach on smaller phones.
+• Waypoint names close together on the ride and route charts no longer overlap.
+• Downloads show their progress as a percentage.

@@ -56,7 +56,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: 3.47.4  # keep in sync with mise.toml and app/.fvmrc
+          flutter-version: 3.50.3  # keep in sync with mise.toml and app/.fvmrc
           cache: true
       - run: flutter pub get
       - run: bash tool/gen.sh
@@ -102,7 +102,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: 3.47.4  # keep in sync with mise.toml and app/.fvmrc
+          flutter-version: 3.50.3  # keep in sync with mise.toml and app/.fvmrc
           cache: true
       - name: Gradle cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -162,7 +162,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: 3.47.4  # keep in sync with mise.toml and app/.fvmrc
+          flutter-version: 3.50.3  # keep in sync with mise.toml and app/.fvmrc
           cache: true
       - name: Gradle cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -209,7 +209,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: 3.47.4  # keep in sync with mise.toml and app/.fvmrc
+          flutter-version: 3.50.3  # keep in sync with mise.toml and app/.fvmrc
           cache: true
       - name: Device gate and tile function tests
         working-directory: .
@@ -243,14 +243,47 @@ jobs:
           # tool-cache Python takes pip installs without --break-system-packages.
           python-version: "3.13"
       - run: pip install "osmium>=4,<5"
+      # The extract is cached for a week, so Geofabrik is asked once a week
+      # rather than on every push, and an outage there falls back to the
+      # newest extract any earlier run kept.
+      - name: Week of the extract
+        id: week
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - name: Restore the extract
+        id: extract
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/liechtenstein.osm.pbf
+          key: gazetteer-extract-${{ steps.week.outputs.week }}
+          restore-keys: gazetteer-extract-
       - name: Download the Geofabrik Liechtenstein extract
+        id: download
+        if: steps.extract.outputs.cache-hit != 'true'
         # The builder tests read the source file name into meta.source and
         # assert on it, so the -latest name Geofabrik serves is dropped here.
+        # Six tries over about two minutes; after that an older extract from
+        # the cache will do.
         run: |
-          curl --retry 3 --retry-all-errors --fail --location --silent --show-error \
+          if curl --retry 6 --retry-delay 20 --retry-all-errors --fail --location \
+            --silent --show-error \
             --user-agent "velorki-ci (+https://github.com/orkitec/velorki)" \
-            --output "$RUNNER_TEMP/liechtenstein.osm.pbf" \
+            --output "$RUNNER_TEMP/download.osm.pbf" \
             https://download.geofabrik.de/europe/liechtenstein/liechtenstein-latest.osm.pbf
+          then
+            mv "$RUNNER_TEMP/download.osm.pbf" "$RUNNER_TEMP/liechtenstein.osm.pbf"
+            echo "fresh=true" >> "$GITHUB_OUTPUT"
+          elif [ -s "$RUNNER_TEMP/liechtenstein.osm.pbf" ]; then
+            echo "::warning::Geofabrik unreachable: testing with an older cached extract"
+          else
+            echo "::error::Geofabrik unreachable and no cached extract"
+            exit 1
+          fi
+      - name: Keep the extract for the week
+        if: steps.download.outputs.fresh == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/liechtenstein.osm.pbf
+          key: gazetteer-extract-${{ steps.week.outputs.week }}
       - name: Builder tests
         env:
           GAZ_EXTRACT: ${{ runner.temp }}/liechtenstein.osm.pbf

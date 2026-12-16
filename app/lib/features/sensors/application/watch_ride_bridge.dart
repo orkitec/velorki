@@ -104,6 +104,7 @@ class WatchRideBridge extends _$WatchRideBridge {
 
   /// Resolves once everything asked for so far has been applied. Only the
   /// tests need this; the app is happy to let it run.
+  @visibleForTesting
   Future<void> get settled => _pending;
 
   void _schedule([Future<void> Function()? work]) {

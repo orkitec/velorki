@@ -161,7 +161,10 @@ patch_geolocator() {
 # ---------------------------------------------------------------------------
 # From 0.28 the plugin has a `maplibre_gl.playServicesLocation` Gradle
 # property that does this without a patch; an older one has its sources
-# edited instead.
+# edited instead. With the property, its build.gradle still names the Play
+# Services artifacts and src/gms still holds their code, and F-Droid's source
+# scan deletes a build file that mentions them (scandelete), which leaves the
+# plugin unconfigurable: so both go here too.
 
 patch_maplibre() {
   local dir
@@ -175,6 +178,8 @@ patch_maplibre() {
         printf '\n# No Google Play Services in the F-Droid flavour.\nmaplibre_gl.playServicesLocation=false\n' >>"$props"
         say 'set maplibre_gl.playServicesLocation=false'
       fi
+      sed -i.bak -e '/com\.google\.android\.gms/d' "$dir/build.gradle" && rm -f "$dir/build.gradle.bak"
+      rm -rf "$dir/src/gms"
       continue
     fi
     local src="$dir/src/main/java/org/maplibre/maplibregl"
@@ -199,15 +204,13 @@ patch_maplibre
 # Only the two patched plugins are checked here: every other Google reference
 # left anywhere in the cache belongs to a plugin this build no longer lists,
 # and the `fdroid` job in .github/workflows/app.yml scans the dex, which is
-# what proves that. A maplibre_gl with the Gradle switch keeps its Google
-# sources on disk (Gradle leaves them out), so only the dex scan can check it.
+# what proves that.
 
-patched=("$cache"/geolocator_android-*/android)
-for dir in "$cache"/maplibre_gl-*/android; do
-  [ -d "$dir" ] || continue
-  grep -q 'playServicesLocation' "$dir/build.gradle" || patched+=("$dir")
-done
-left=$(grep -rl 'com\.google\.android\.gms' "${patched[@]}" 2>/dev/null || true)
+left=$(
+  grep -rl 'com\.google\.android\.gms' \
+    "$cache"/geolocator_android-*/android \
+    "$cache"/maplibre_gl-*/android 2>/dev/null || true
+)
 if [ -n "$left" ]; then
   say 'com.google.android.gms is still referenced after patching:'
   printf '  %s\n' $left

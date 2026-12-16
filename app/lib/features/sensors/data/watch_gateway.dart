@@ -50,11 +50,25 @@ abstract interface class WatchGateway {
   Future<bool> notifyRideStarted({required String title, required String body});
 }
 
+/// Whether riders can install the Wear OS app from Play.
+///
+/// Until they can, an Android phone offers no watch: the plugin counts a phone
+/// with the Wear OS or Galaxy Wearable app installed as paired, which many
+/// Samsung phones are out of the box, and the switch would promise an app
+/// nobody can get. `release.yml` sets it from the repository variable
+/// `WEAR_PUBLIC`; a local build that talks to the watch app passes
+/// `--dart-define=VELORKI_WEAR_APP=true`.
+const bool wearAppPublic = bool.fromEnvironment('VELORKI_WEAR_APP');
+
 /// Whether [platform] has a watch Velorki can talk to: an Apple Watch on
-/// iOS, a Wear OS watch on Android. A rider on any other platform never sees
-/// the switch.
-bool watchSupportedOn(TargetPlatform platform) =>
-    platform == TargetPlatform.iOS || platform == TargetPlatform.android;
+/// iOS, a Wear OS watch on Android once [wearApp] is out. A rider on any
+/// other platform never sees the switch.
+bool watchSupportedOn(
+  TargetPlatform platform, {
+  bool wearApp = wearAppPublic,
+}) =>
+    platform == TargetPlatform.iOS ||
+    (platform == TargetPlatform.android && wearApp);
 
 /// The watch link of this platform, or `null` where there is none — which
 /// is the default, because WatchConnectivity comes through a package with

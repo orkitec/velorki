@@ -13,7 +13,7 @@
 // Flutter test binding never reaches them. Everything the test is actually
 // about — the Loop sheet, the switch, the buttons, the slider, the routing —
 // is driven through the widgets.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';

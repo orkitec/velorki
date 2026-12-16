@@ -1,5 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/performance/presentation/performance_hud.dart';
@@ -12,6 +15,17 @@ import 'platform_features.dart';
 import 'router.dart';
 import 'theme.dart';
 import '../features/shared/presentation/wide_panel.dart';
+
+/// The app's strings and Material's and Cupertino's own, in every language
+/// the app has. Not `AppLocalizations.localizationsDelegates`: gen-l10n
+/// still lists the SDK's Material strings there, which the app's
+/// `material_ui` widgets do not read.
+const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
+  AppLocalizations.delegate,
+  GlobalMaterialLocalizations.delegate,
+  GlobalWidgetsLocalizations.delegate,
+  GlobalCupertinoLocalizations.delegate,
+];
 
 class VelorkiApp extends ConsumerWidget {
   const VelorkiApp({super.key});
@@ -31,12 +45,7 @@ class VelorkiApp extends ConsumerWidget {
       // locales against supportedLocales, which is all a language-only
       // translation set needs — no localeResolutionCallback.
       locale: ref.watch(appLocaleProvider),
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       scrollBehavior: ref.watch(platformFeaturesProvider).mouseDrags
           ? const PointerDragScrollBehavior()
