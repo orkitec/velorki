@@ -5,10 +5,9 @@ name: store status
 # builds, and every Google Play track with its releases, in the run's summary.
 # By hand: `gh workflow run store-status.yml`.
 #
-# It runs in the `store-status` environment, which has no required reviewer
-# (a status check that waits for approval is no use) and holds its own copy of
-# ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64 and PLAY_SERVICE_ACCOUNT_JSON;
-# read-only keys are enough. As in release.yml, only logins in the repository
+# It runs in the `release` environment, whose keys it reads (ASC_* and
+# PLAY_SERVICE_ACCOUNT_JSON), so each run waits for the maintainer's approval
+# there as a release does. As in release.yml, only logins in the repository
 # variable RELEASE_ACTORS may start it.
 
 on:
@@ -25,7 +24,7 @@ jobs:
   status:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    environment: store-status
+    environment: release
     permissions:
       contents: read
     steps:
