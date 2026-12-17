@@ -207,7 +207,11 @@ changing structure.
   `tools/gazetteer/`: builds seven real Geofabrik extracts, one per hard
   script or volume case, and runs `check.py` on every tile, ahead of the
   publish on the 1st), `routing-scenarios.yml` (nightly, the routing scenarios over the
-  New York tile, cached per mirror snapshot), `brouter-oracle.yml` (weekly), `store-assets.yml` (by hand: the App Store screenshots (iPhone, iPad and the iPhone Duo's inner display, unfolded by `app/tool/duo_state.c`), slides and preview as an artifact, and from a `v*` tag, after approval in `release`, the screenshots onto an App Store version; the Google Play set from an Android emulator as an artifact, and with `upload`, after approval in `release`, onto the Play store listing), `web.yml` (every push touching
+  New York tile, cached per mirror snapshot), `brouter-oracle.yml` (weekly), `store-assets.yml` (by hand: the App Store screenshots (iPhone, iPad and the iPhone Duo's inner display, unfolded by `app/tool/duo_state.c`), slides and preview as an artifact, and from a `v*` tag, after approval in `release`, the screenshots onto an App Store version; the Google Play set from an Android emulator as an artifact, and with `upload`, after approval in `release`, onto the Play store listing), `store-status.yml` (by hand,
+  `gh workflow run store-status.yml`: each App Store version's review state,
+  the newest TestFlight builds and every Play track's releases in the run's
+  summary; read-only keys in the `store-status` environment, which needs no
+  approval), `web.yml` (every push touching
   `web/`: lint, typecheck, vitest, `check:deps`, the locale check,
   `npm audit --omit=dev` and `next build`). No rd5 comes off brouter.de; the oracle job
   does fetch the pinned upstream release zip. Every workflow declares the least

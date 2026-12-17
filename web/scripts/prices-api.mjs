@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// The store API clients prices-stores.mjs and prices-match-play.mjs share:
-// signing in to App Store Connect (an ES256 JWT from the .p8 key) and to the
-// Google Play Developer API (a service account's RS256 assertion traded for an
+// The store API clients prices-stores.mjs, prices-match-play.mjs and
+// store-status.mjs share: signing in to App Store Connect (an ES256 JWT from
+// the .p8 key) and to the Google Play Developer API (a service account's RS256 assertion traded for an
 // OAuth token), fetching with a timeout, and turning a refusal into a
 // StoreError that says what is wrong (for a 403, which permission is missing).
 // Node built-ins only. Nothing here prints; no message carries a key, a token
@@ -72,10 +72,10 @@ export function missingAscEnv(env = process.env) {
 }
 
 /**
- * The current App Store price of both Plus subscriptions per territory, in
- * prices.json's shape: { <CC>: { currency, monthly, yearly } }.
+ * Signs in with the ASC_* key → `get(url)` against App Store Connect (`url`
+ * a path under the API or a full `links.next`); `forbidden` explains a 403.
  */
-export async function appStorePrices() {
+export function ascSession(forbidden = ASC_FORBIDDEN) {
   const missing = missingAscEnv();
   if (missing.length > 0) throw new StoreError(`missing ${missing.join(', ')}`);
   const { ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64 } = process.env;
@@ -94,8 +94,16 @@ export async function appStorePrices() {
     key,
     { dsaEncoding: 'ieee-p1363' },
   );
-  const get = (url) =>
-    getJson(url.startsWith('http') ? url : `${ASC_API}${url}`, { headers: { authorization: `Bearer ${token}` } }, ASC_FORBIDDEN);
+  return (url) =>
+    getJson(url.startsWith('http') ? url : `${ASC_API}${url}`, { headers: { authorization: `Bearer ${token}` } }, forbidden);
+}
+
+/**
+ * The current App Store price of both Plus subscriptions per territory, in
+ * prices.json's shape: { <CC>: { currency, monthly, yearly } }.
+ */
+export async function appStorePrices() {
+  const get = ascSession();
 
   const groups = await get(
     `/v1/apps/${APP_STORE_APP_ID}/subscriptionGroups?include=subscriptions&limit=50&limit[subscriptions]=50`,
