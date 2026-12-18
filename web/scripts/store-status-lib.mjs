@@ -78,7 +78,7 @@ const TRACK_ORDER = Object.keys(TRACK_NAMES);
 export function releaseStatus(release) {
   switch (release.status) {
     case 'completed':
-      return 'Completed';
+      return 'Sent';
     case 'inProgress':
       return release.userFraction ? `Rolling out to ${Math.round(release.userFraction * 100)}%` : 'Rolling out';
     case 'halted':
@@ -115,6 +115,18 @@ export function playTrackRows(response) {
     );
 }
 
+/**
+ * The version and "Updated on" date on the public Play listing page, or null
+ * where the page does not show them (Google changes its markup now and then).
+ * @param {string} html
+ * @returns {{ version: string | null, updated: string | null } | null}
+ */
+export function playListing(html) {
+  const version = /\[\[\["(\d+(?:\.\d+)+)"\]\]/.exec(html)?.[1] ?? null;
+  const updated = /Updated on<\/div><div[^>]*>([^<]+)</.exec(html)?.[1] ?? null;
+  return version || updated ? { version, updated } : null;
+}
+
 const cell = (value) => String(value).replaceAll('|', '\\|');
 
 /**
@@ -135,6 +147,7 @@ export function table(columns, rows) {
 /**
  * The whole report as Markdown lines. `appStore` and `play` are either
  * { versions, builds } / { tracks } of rows, or { error } with a message.
+ * `play.listing` is what playListing read off the public page (null: not read).
  * @param {{ appStore: any, play: any }} results
  * @returns {string[]}
  */
@@ -186,8 +199,12 @@ export function report({ appStore, play }) {
         play.tracks,
       ),
       '',
-      "Google's API does not say whether a release is still in Google's review: " +
-        '"Completed" on Production can still be "In review" in Play Console → Publishing overview.',
+      play.listing?.version
+        ? `**Public listing: ${play.listing.version}**${play.listing.updated ? `, updated ${play.listing.updated}` : ''}`
+        : 'Public listing: version not readable from the Play page.',
+      '',
+      '"Sent" means the release is on the track. Whether Google still reviews it, or it waits for ' +
+        'Publish, only Play Console → Publishing overview shows; the public listing is what people get.',
     );
   }
   return lines;

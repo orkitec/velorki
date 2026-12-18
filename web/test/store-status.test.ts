@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   appStoreVersionRows,
   humanState,
+  playListing,
   playTrackRows,
   releaseStatus,
   report,
@@ -87,7 +88,7 @@ describe('releaseStatus', () => {
     expect(releaseStatus({ status: 'inProgress' })).toBe('Rolling out');
   });
   it('names the other states', () => {
-    expect(releaseStatus({ status: 'completed' })).toBe('Completed');
+    expect(releaseStatus({ status: 'completed' })).toBe('Sent');
     expect(releaseStatus({ status: 'halted' })).toBe('Halted');
     expect(releaseStatus({ status: 'draft' })).toBe('Draft');
     expect(releaseStatus({ status: 'statusUnspecified' })).toBe('statusUnspecified');
@@ -110,8 +111,8 @@ describe('playTrackRows', () => {
     });
     expect(rows).toEqual([
       { track: 'Production', release: '23 (1.2.3)', codes: '23', status: 'Rolling out to 50%' },
-      { track: 'Internal testing', release: '24 (1.3.0)', codes: '24', status: 'Completed' },
-      { track: 'Wear OS internal testing', release: '1.3.0', codes: '1000024', status: 'Completed' },
+      { track: 'Internal testing', release: '24 (1.3.0)', codes: '24', status: 'Sent' },
+      { track: 'Wear OS internal testing', release: '1.3.0', codes: '1000024', status: 'Sent' },
       { track: 'custom-track', release: 'x', codes: '–', status: 'Draft' },
     ]);
   });
@@ -135,15 +136,30 @@ describe('report', () => {
     }).join('\n');
     expect(text).toContain('**1.3.0: Waiting for review**');
     expect(text).toContain('Could not ask Google Play: 401 on /token');
-    expect(text).not.toContain('In review" in Play Console');
+    expect(text).not.toContain('Publishing overview');
   });
   it('explains what the Play API cannot tell', () => {
     const text = report({
       appStore: { error: 'missing ASC_KEY_ID' },
-      play: { tracks: [{ track: 'Production', release: '24', codes: '24', status: 'Completed' }] },
+      play: { tracks: [{ track: 'Production', release: '24', codes: '24', status: 'Sent' }] },
     }).join('\n');
     expect(text).toContain('Could not ask App Store Connect: missing ASC_KEY_ID');
-    expect(text).toContain('| Production | 24 | 24 | Completed |');
+    expect(text).toContain('| Production | 24 | 24 | Sent |');
     expect(text).toContain('Publishing overview');
+    expect(text).toContain('**Public listing: 1.2.3**, updated Nov 8, 2026');
+  });
+  it('says so when the Play page could not be read', () => {
+    const text = report({ appStore: { error: 'x' }, play: { tracks: [], listing: null } }).join('\n');
+    expect(text).toContain('Public listing: version not readable from the Play page.');
+  });
+});
+
+describe('playListing', () => {
+  it('reads the version and the date off the Play page', () => {
+    const html = 'x,[[["1.3.0"]],y <div>Updated on</div><div class="xg1aie">Dec 18, 2026</div>';
+    expect(playListing(html)).toEqual({ version: '1.3.0', updated: 'Dec 18, 2026' });
+  });
+  it('is null for a page without them', () => {
+    expect(playListing('<html></html>')).toBeNull();
   });
 });

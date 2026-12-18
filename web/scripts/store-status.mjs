@@ -10,6 +10,9 @@
 //
 //   node scripts/store-status.mjs
 //
+// It also reads the version on the public Play listing, since Google's API
+// cannot say whether a production release is still in review.
+//
 // Nothing is changed in either store: the Play side opens an edit to read
 // the tracks and deletes it again. A store whose key is missing or refused is
 // reported as such, the other one still is, and the exit code is then 1. It
@@ -18,8 +21,8 @@
 
 import { appendFileSync } from 'node:fs';
 import { StoreError, ascSession, playSession } from './prices-api.mjs';
-import { APP_STORE_APP_ID } from './prices-lib.mjs';
-import { appStoreVersionRows, playTrackRows, report, testFlightRows } from './store-status-lib.mjs';
+import { APP_STORE_APP_ID, PLAY_PACKAGE } from './prices-lib.mjs';
+import { appStoreVersionRows, playListing, playTrackRows, report, testFlightRows } from './store-status-lib.mjs';
 
 const ASC_FORBIDDEN =
   'the App Store Connect API key may not read this app; it needs a role with access to it ' +
@@ -51,12 +54,26 @@ async function appStore() {
   }
 }
 
+/** The public Play page's version and date, or null; never fails the run. */
+async function publicListing() {
+  try {
+    const response = await fetch(`https://play.google.com/store/apps/details?id=${PLAY_PACKAGE}&hl=en&gl=us`, {
+      headers: { 'user-agent': 'Mozilla/5.0 velorki-ci' },
+      signal: AbortSignal.timeout(30_000),
+    });
+    return response.ok ? playListing(await response.text()) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function play() {
   try {
     const call = await playSession();
     const edit = await call('POST', '/edits', {}, PLAY_FORBIDDEN);
     try {
-      return { tracks: playTrackRows(await call('GET', `/edits/${edit.id}/tracks`, undefined, PLAY_FORBIDDEN)) };
+      const tracks = playTrackRows(await call('GET', `/edits/${edit.id}/tracks`, undefined, PLAY_FORBIDDEN));
+      return { tracks, listing: await publicListing() };
     } finally {
       // An edit nobody commits expires by itself; deleting it is tidier.
       await call('DELETE', `/edits/${edit.id}`, undefined, PLAY_FORBIDDEN).catch(() => {});
