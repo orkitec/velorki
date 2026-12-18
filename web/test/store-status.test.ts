@@ -141,7 +141,10 @@ describe('report', () => {
   it('explains what the Play API cannot tell', () => {
     const text = report({
       appStore: { error: 'missing ASC_KEY_ID' },
-      play: { tracks: [{ track: 'Production', release: '24', codes: '24', status: 'Sent' }] },
+      play: {
+        tracks: [{ track: 'Production', release: '24', codes: '24', status: 'Sent' }],
+        listing: { version: '1.2.3', updated: 'Nov 8, 2026' },
+      },
     }).join('\n');
     expect(text).toContain('Could not ask App Store Connect: missing ASC_KEY_ID');
     expect(text).toContain('| Production | 24 | 24 | Sent |');
