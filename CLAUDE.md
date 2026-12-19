@@ -242,7 +242,9 @@ changing structure.
   and sign, upload nothing, no GitHub Release) and `build_number` (reuse the
   other store's number instead of computing one). Only logins in the repository
   variable `RELEASE_ACTORS` may start or re-run a release (unset: every run
-  fails). A platform job whose store already has the build number reports it
+  fails). The `version` job also lists what the other workflows said about the
+  tag's commit and warns on the run's page when one is not green; it never
+  blocks, the approval is the decision. A platform job whose store already has the build number reports it
   and uploads nothing; the GitHub Release is made only if missing. A push to the `production`
   branch (main merged in, which is how a release happens) also runs
   `web-app.yml` when `app/` or `deploy/cloudflare/` changed (the web planner

@@ -83,6 +83,8 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      # The other workflows' runs on the tag's commit, to report them.
+      actions: read
     outputs:
       tag: ${{ steps.request.outputs.tag }}
       sha: ${{ steps.version.outputs.sha }}
@@ -225,6 +227,57 @@ jobs:
             echo "build_number=$build_number"
             echo "is_trial=$is_trial"
           } >> "$GITHUB_OUTPUT"
+
+      # What the other workflows say about this commit, as a warning and a
+      # table on the run's page, which is what is on screen when the run is
+      # approved. It never fails the release: the maintainer may release a
+      # commit whose checks are still running (a change to texts only), and
+      # then does so knowingly.
+      - name: Checks on this commit
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ steps.version.outputs.sha }}
+        run: |
+          # The newest run of every other workflow on this commit.
+          if ! runs="$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&per_page=100" --jq '
+              [.workflow_runs[] | select(.path | test("/release\\.yml") | not)]
+              | group_by(.path) | map(max_by(.run_started_at)) | sort_by(.name) | .[]
+              | [.name, (if .status == "completed" then .conclusion else .status end), .html_url, .path]
+              | @tsv')"; then
+            echo "::warning title=Checks unknown::Could not read the workflow runs on ${SHA:0:7}. Look at the commit's checks before approving."
+            exit 0
+          fi
+          not_green=
+          have_app=false
+          {
+            echo "### Checks on ${SHA:0:7}"
+            echo
+            echo "| Workflow | Result |"
+            echo "|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          while IFS=$'\t' read -r name state url path; do
+            [ -n "$name" ] || continue
+            case "$path" in */app.yml*) have_app=true ;; esac
+            case "$state" in
+              success|skipped|neutral) mark="✅" ;;
+              *) mark="⚠️"; not_green="${not_green:+$not_green, }$name ($state)" ;;
+            esac
+            echo "| [$name]($url) | $mark $state |" >> "$GITHUB_STEP_SUMMARY"
+          done <<< "$runs"
+          if [ "$have_app" != true ]; then
+            not_green="${not_green:+$not_green, }app (has not run on this commit)"
+          fi
+          if [ -n "$not_green" ]; then
+            echo "::warning title=Checks are not green on ${SHA:0:7}::$not_green. Approving releases this commit anyway."
+            {
+              echo
+              echo "**Not green:** $not_green. Approving releases this commit anyway."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::notice title=Checks are green on ${SHA:0:7}::Every other workflow that ran on this commit succeeded."
+          fi
 
   android:
     needs: version
