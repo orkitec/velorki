@@ -4,6 +4,8 @@ description: The first Ride Queens through Flushing Meadows and the Queens green
 date: 2026-09-27
 author: steffen
 category: rides
+discussion: https://www.reddit.com/r/NYCbike/comments/1yoyldi/new_here_what_rides_do_you_have_lined_up_for_2027/
+discussionAsk: Rode it too, or know a ride around New York I should not miss in 2027? Tell me in the thread.
 image: ride-cover.jpg
 imageAlt: "The 25-mile loop through Queens as Velorki recorded it, coloured from slow to fast, with the organisers' warnings along the way: the start dismount zone, a busy intersection, the water fountain, construction, a highway off-ramp, tree roots and a sharp left turn."
 ---
