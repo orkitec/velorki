@@ -9,6 +9,7 @@ key: hello
 discussion:
   - https://www.reddit.com/r/FlutterDev/comments/abc123/hello_world/
   - https://news.ycombinator.com/item?id=4242
+  - https://github.com/orkitec/velorki/issues
 ---
 
 # Hello world

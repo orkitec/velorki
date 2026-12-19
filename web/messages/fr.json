@@ -483,6 +483,7 @@
     "mapError": "La carte n’a pas pu être chargée. Vous pouvez tout de même télécharger le fichier GPX.",
     "discussionAsk": "Des questions ou des idées sur cet article ?",
     "discussOn": "En discuter sur {place}",
+    "openIssue": "Ouvrir un ticket sur GitHub",
     "feed": "Flux RSS",
     "feedTitle": "Blog de Velorki"
   },

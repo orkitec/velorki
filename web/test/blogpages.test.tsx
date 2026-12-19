@@ -77,13 +77,14 @@ describe('the post page', () => {
     const t = translator('blog');
     const links = findPost('en', 'hello-world')!.discussion!.map((link) => ({
       url: link.url,
-      label: t('discussOn', { place: link.place }),
+      label: link.issues ? t('openIssue') : t('discussOn', { place: link.place }),
     }));
     const html = renderToStaticMarkup(<PostDiscussion ask={t('discussionAsk')} links={links} />);
     expect(html).toContain('aria-labelledby="discussion"');
     expect(html).toContain('id="discussion" class="text-lg font-semibold text-fg">Questions or ideas about this post?</p>');
     expect(html).toContain('<a href="https://www.reddit.com/r/FlutterDev/comments/abc123/hello_world/" class="btn btn-secondary">Discuss on r/FlutterDev</a>');
     expect(html).toContain('<a href="https://news.ycombinator.com/item?id=4242" class="btn btn-secondary">Discuss on Hacker News</a>');
+    expect(html).toContain('<a href="https://github.com/orkitec/velorki/issues" class="btn btn-secondary">Open a GitHub issue</a>');
     expect(renderToStaticMarkup(<PostDiscussion ask="Anything?" links={[]} />)).toBe('');
   });
 

@@ -6,7 +6,9 @@ author: steffen
 category: engineering
 image: cover.png
 imageAlt: 'Three Bluetooth sensors with the bytes each sends and the figure cycling_sensors makes of them: a heart-rate strap sending 00 8C, which is 140 bpm; a cadence sensor on the crank arm, whose two packets give 90 rpm; and a power meter on the chainring spider sending 00 00 F0 00, which is 240 W.'
-discussion: https://www.reddit.com/r/FlutterDev/comments/1yodzdp/heart_rate_cadence_and_power_from_ble_sensors_in/
+discussion:
+  - https://www.reddit.com/r/FlutterDev/comments/1yodzdp/heart_rate_cadence_and_power_from_ble_sensors_in/
+  - https://github.com/orkitec/cycling_sensors/issues
 discussionAsk: Have a speed, cadence or power sensor? Tell me how it reads, in the thread or as a GitHub issue.
 ---
 

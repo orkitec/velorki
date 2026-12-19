@@ -483,6 +483,7 @@
     "mapError": "De kaart kon niet worden geladen. Je kunt het GPX-bestand wel downloaden.",
     "discussionAsk": "Vragen of ideeën over dit bericht?",
     "discussOn": "Bespreek het op {place}",
+    "openIssue": "Open een issue op GitHub",
     "feed": "RSS-feed",
     "feedTitle": "Velorki-blog"
   },
