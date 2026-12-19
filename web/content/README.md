@@ -140,6 +140,8 @@ not `category` or `authors`.
 | `key` | no | pairs the language versions of one post; the slug when left out |
 | `image` | no | a picture beside the post: the cover and the share picture |
 | `gpx` | no | a GPX beside the post: drawn on a map, with a download link |
+| `discussion` | no | an https link to a thread about the post (Reddit, Hacker News, Mastodon), or a list of them: buttons at the end of the post, named after the place (`r/FlutterDev`), and `discussionUrl` in its JSON-LD. Links only: no comments are pulled in |
+| `discussionAsk` | no | the post's own question above those buttons, such as what you want readers to try; a generic one when left out |
 | `draft` | no | `true` shows the post under `npm run dev` only: never in a production build, the sitemap or a feed |
 
 The loader checks all of it and fails the build with the file's path on a

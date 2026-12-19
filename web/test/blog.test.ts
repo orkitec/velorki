@@ -80,6 +80,12 @@ describe('front matter', () => {
     ['a draft that is not a boolean', [...VALID, 'draft: yes please'], /`draft` must be true or false/],
     ['a cover that is not there', [...VALID, 'image: cover.png'], /cover.png is not beside the post/],
     ['a description of a cover there is not', [...VALID, 'imageAlt: A loop'], /`imageAlt` without an `image`/],
+    ['a discussion that is not a URL', [...VALID, 'discussion: the Reddit thread'], /`discussion` must be an https URL/],
+    ['a discussion over plain http', [...VALID, 'discussion: http://news.ycombinator.com/item?id=1'], /`discussion` must be an https URL/],
+    ['a discussion at a front page', [...VALID, 'discussion: https://www.reddit.com/'], /is a site, not a thread/],
+    ['an empty discussion list', [...VALID, 'discussion: []'], /`discussion` is an empty list/],
+    ['a discussion listed twice', [...VALID, 'discussion:', '  - https://lobste.rs/s/x', '  - https://lobste.rs/s/x'], /lists https:\/\/lobste.rs\/s\/x twice/],
+    ['a question with nowhere to discuss', [...VALID, 'discussionAsk: Tried it?'], /`discussionAsk` without a `discussion`/],
   ];
 
   for (const [what, front, problem] of cases) {
@@ -105,6 +111,25 @@ describe('front matter', () => {
     // The leading `# Hello world` repeats the title; the page has its own h1.
     expect(hello.markdown.startsWith('A short post')).toBe(true);
     expect(findPost('en', 'ride-madeira')).toMatchObject({ key: 'ride-madeira', image: 'cover.png', gpx: 'ride.gpx' });
+    expect(findPost('en', 'ride-madeira')!.discussion).toBeUndefined();
+  });
+
+  it('names each discussion link after the place it goes to', () => {
+    expect(findPost('en', 'hello-world')!.discussion).toEqual([
+      { url: 'https://www.reddit.com/r/FlutterDev/comments/abc123/hello_world/', place: 'r/FlutterDev' },
+      { url: 'https://news.ycombinator.com/item?id=4242', place: 'Hacker News' },
+    ]);
+    const { root } = tempPost(
+      [...VALID, 'discussion: https://mastodon.social/@velorki/1234', 'discussionAsk: Tried it on your bike?'].join('\n'),
+    );
+    try {
+      expect(findPost('en', 'post')).toMatchObject({
+        discussion: [{ url: 'https://mastodon.social/@velorki/1234', place: 'mastodon.social' }],
+        discussionAsk: 'Tried it on your bike?',
+      });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 
@@ -353,6 +378,20 @@ describe('JSON-LD', () => {
       publisher: { '@id': `${SITE}/#organization` },
       isPartOf: { '@id': `${SITE}/#website` },
     });
+    expect(data).not.toHaveProperty('discussionUrl');
+  });
+
+  it('names the thread a post is discussed in', () => {
+    const data = blogPostingJsonLd({
+      locale: 'en',
+      path: '/blog/hello-world',
+      title: 'Hello world',
+      description: 'The first post.',
+      datePublished: '2026-10-01',
+      discussionUrl: 'https://www.reddit.com/r/FlutterDev/comments/abc123/hello_world/',
+      author: { name: 'Steffen Römer', url: `${SITE}/blog/authors/steffen`, sameAs: [] },
+    });
+    expect(data.discussionUrl).toBe('https://www.reddit.com/r/FlutterDev/comments/abc123/hello_world/');
   });
 });
 

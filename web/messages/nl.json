@@ -481,6 +481,8 @@
     "downloadGpx": "GPX downloaden",
     "mapLabel": "Kaart van de route",
     "mapError": "De kaart kon niet worden geladen. Je kunt het GPX-bestand wel downloaden.",
+    "discussionAsk": "Vragen of ideeën over dit bericht?",
+    "discussOn": "Bespreek het op {place}",
     "feed": "RSS-feed",
     "feedTitle": "Velorki-blog"
   },

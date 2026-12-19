@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Breadcrumbs, DraftNotice } from '@/components/DocsNav';
 import { JsonLd } from '@/components/JsonLd';
+import { PostDiscussion } from '@/components/PostDiscussion';
 import { PostRouteMap } from '@/components/PostRouteMap';
 import { PostToc } from '@/components/PostToc';
 import { Prose } from '@/components/Prose';
@@ -131,6 +132,12 @@ export default async function BlogPostPage({ params }: { params: Promise<PostPar
           </section>
         )}
         <Prose html={html} className="mt-10" />
+        {post.discussion && (
+          <PostDiscussion
+            ask={post.discussionAsk ?? t('discussionAsk')}
+            links={post.discussion.map((link) => ({ url: link.url, label: t('discussOn', { place: link.place }) }))}
+          />
+        )}
       </article>
       {sections.length > 0 && <TocSpy ids={headings.map((heading) => heading.id)} />}
       <JsonLd
@@ -143,6 +150,7 @@ export default async function BlogPostPage({ params }: { params: Promise<PostPar
             datePublished: post.date,
             ...(post.updated ? { dateModified: post.updated } : {}),
             ...(cover ? { image: `${SITE_URL}${cover.src}` } : {}),
+            ...(post.discussion ? { discussionUrl: post.discussion[0]!.url } : {}),
             author: {
               name: author.name,
               url: localeUrl(locale, authorPath(author.id)),

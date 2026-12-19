@@ -180,6 +180,8 @@ export interface BlogPostingSeed {
   dateModified?: string;
   /** Absolute URL of the cover, when the post has one. */
   image?: string;
+  /** Where the post is discussed: its first `discussion` link. */
+  discussionUrl?: string;
   author: {
     name: string;
     /** The author page on this site, absolute. */
@@ -210,6 +212,7 @@ export function blogPostingJsonLd(seed: BlogPostingSeed): JsonLdObject {
     dateModified: seed.dateModified ?? seed.datePublished,
     inLanguage: seed.locale,
     ...(seed.section ? { articleSection: seed.section } : {}),
+    ...(seed.discussionUrl ? { discussionUrl: seed.discussionUrl } : {}),
     author: {
       '@type': 'Person',
       name: seed.author.name,
