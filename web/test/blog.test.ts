@@ -118,6 +118,7 @@ describe('front matter', () => {
     expect(findPost('en', 'hello-world')!.discussion).toEqual([
       { url: 'https://www.reddit.com/r/FlutterDev/comments/abc123/hello_world/', place: 'r/FlutterDev' },
       { url: 'https://news.ycombinator.com/item?id=4242', place: 'Hacker News' },
+      { url: 'https://github.com/orkitec/velorki/issues', place: 'GitHub', issues: true },
     ]);
     const { root } = tempPost(
       [...VALID, 'discussion: https://mastodon.social/@velorki/1234', 'discussionAsk: Tried it on your bike?'].join('\n'),
@@ -127,6 +128,27 @@ describe('front matter', () => {
         discussion: [{ url: 'https://mastodon.social/@velorki/1234', place: 'mastodon.social' }],
         discussionAsk: 'Tried it on your bike?',
       });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('takes a repository\'s issues for a tracker, and one issue for a thread', () => {
+    const { root } = tempPost(
+      [
+        ...VALID,
+        'discussion:',
+        '  - https://github.com/orkitec/speak/issues/new',
+        '  - https://github.com/orkitec/speak/issues/1',
+        '  - https://github.com/orkitec/speak/discussions/7',
+      ].join('\n'),
+    );
+    try {
+      expect(findPost('en', 'post')!.discussion).toEqual([
+        { url: 'https://github.com/orkitec/speak/issues/new', place: 'GitHub', issues: true },
+        { url: 'https://github.com/orkitec/speak/issues/1', place: 'GitHub' },
+        { url: 'https://github.com/orkitec/speak/discussions/7', place: 'GitHub' },
+      ]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

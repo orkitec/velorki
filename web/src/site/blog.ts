@@ -95,6 +95,8 @@ export interface DiscussionLink {
   url: string;
   /** Where the link goes, as a reader knows it: `r/FlutterDev`, `Hacker News`, `mastodon.social`. */
   place: string;
+  /** A repository's issue tracker rather than a thread: its button asks for an issue. */
+  issues?: true;
 }
 
 /* ------------------------------------------------------------------ config */
@@ -169,8 +171,8 @@ function optionalString(data: Record<string, unknown>, field: string, file: stri
 
 /**
  * What a discussion link is called on the page, read off the URL so it is
- * never typed by hand: a subreddit by its name, Hacker News by its own,
- * anything else by its host.
+ * never typed by hand: a subreddit by its name, Hacker News and GitHub by
+ * their own, anything else by its host.
  */
 function discussionPlace(url: URL): string {
   const host = url.hostname.replace(/^(www|old|new)\./, '');
@@ -179,10 +181,16 @@ function discussionPlace(url: URL): string {
     return sub ? `r/${sub[1]}` : 'Reddit';
   }
   if (host === 'news.ycombinator.com') return 'Hacker News';
+  if (host === 'github.com') return 'GitHub';
   return host;
 }
 
-/** `discussion`: one https URL or a list of them, each a thread rather than a site's front page. */
+/** A GitHub repository's list of issues, or its form for a new one; one issue is a thread like any other. */
+function isIssueTracker(url: URL): boolean {
+  return url.hostname === 'github.com' && /^\/[^/]+\/[^/]+\/issues(\/new)?\/?$/.test(url.pathname);
+}
+
+/** `discussion`: one https URL or a list of them, each a thread or an issue tracker rather than a site's front page. */
 function discussionLinks(value: unknown, file: string): DiscussionLink[] | undefined {
   if (value === undefined || value === null) return undefined;
   const list = Array.isArray(value) ? value : [value];
@@ -200,7 +208,7 @@ function discussionLinks(value: unknown, file: string): DiscussionLink[] | undef
       fail(file, '`discussion` must be an https URL, or a list of them');
     }
     if (url.pathname === '/' && url.search === '') fail(file, `\`discussion\`: ${url.href} is a site, not a thread`);
-    return { url: url.href, place: discussionPlace(url) };
+    return { url: url.href, place: discussionPlace(url), ...(isIssueTracker(url) ? { issues: true as const } : {}) };
   });
   const seen = new Set<string>();
   for (const link of links) {

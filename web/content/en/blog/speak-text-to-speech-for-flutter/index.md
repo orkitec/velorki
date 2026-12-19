@@ -6,7 +6,9 @@ author: steffen
 category: engineering
 image: cover.png
 imageAlt: 'Timeline of a podcast during three spoken turn cues. Before, the podcast paused at the first cue and stayed paused for the rest of the ride. With speak, it pauses only for each cue and its short silent lead-in, and plays again in between.'
-discussion: https://www.reddit.com/r/FlutterDev/comments/1xoiqud/speak_a_tts_package_for_flutter_that_doesnt_fight/
+discussion:
+  - https://www.reddit.com/r/FlutterDev/comments/1xoiqud/speak_a_tts_package_for_flutter_that_doesnt_fight/
+  - https://github.com/orkitec/speak/issues
 discussionAsk: Using speak in your app, or hit a voice or audio-focus problem it doesn't handle? Tell me in the thread or as a GitHub issue.
 ---
 

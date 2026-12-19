@@ -60,6 +60,8 @@ export default async function BlogPostPage({ params }: { params: Promise<PostPar
   const { html, headings, readingMinutes } = renderPost(post);
   const sections = docToc(headings);
   const cover = coverImage(post);
+  // The thread, not the issue tracker, is where the post is discussed.
+  const thread = post.discussion?.find((link) => !link.issues);
   const category = t(`categories.${post.category}`);
   return (
     // The docs' columns: the post's sections on the left from `lg`, so a long
@@ -135,7 +137,10 @@ export default async function BlogPostPage({ params }: { params: Promise<PostPar
         {post.discussion && (
           <PostDiscussion
             ask={post.discussionAsk ?? t('discussionAsk')}
-            links={post.discussion.map((link) => ({ url: link.url, label: t('discussOn', { place: link.place }) }))}
+            links={post.discussion.map((link) => ({
+              url: link.url,
+              label: link.issues ? t('openIssue') : t('discussOn', { place: link.place }),
+            }))}
           />
         )}
       </article>
@@ -150,7 +155,7 @@ export default async function BlogPostPage({ params }: { params: Promise<PostPar
             datePublished: post.date,
             ...(post.updated ? { dateModified: post.updated } : {}),
             ...(cover ? { image: `${SITE_URL}${cover.src}` } : {}),
-            ...(post.discussion ? { discussionUrl: post.discussion[0]!.url } : {}),
+            ...(thread ? { discussionUrl: thread.url } : {}),
             author: {
               name: author.name,
               url: localeUrl(locale, authorPath(author.id)),

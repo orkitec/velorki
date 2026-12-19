@@ -4,7 +4,9 @@ description: One git tag builds, signs and uploads a cycling app to TestFlight a
 date: 2026-12-19
 author: steffen
 category: engineering
-discussion: https://www.reddit.com/r/AppBuilding/comments/1yoz86o/how_automated_is_your_release_process/
+discussion:
+  - https://www.reddit.com/r/AppBuilding/comments/1yoz86o/how_automated_is_your_release_process/
+  - https://github.com/orkitec/velorki/issues
 discussionAsk: How do you release your app, by hand, partly scripted or fully automated? Tell me in the thread or as a GitHub issue.
 image: cover.png
 imageAlt: 'A release in three steps: a git tag v1.3.0 pushed to the repository, a person approving the run before anything is signed, and the same build 24 arriving on an iPhone through TestFlight and on an Android phone through Google Play.'
