@@ -5,6 +5,8 @@ date: 2026-11-14
 updated: 2026-11-30
 author: steffen
 category: engineering
+discussion: https://github.com/orkitec/velorki/issues
+discussionAsk: Found a route where the port and BRouter disagree, or have a question about the port? Open an issue.
 image: cover.png
 imageAlt: 'Diagram: BRouter 1.7.10 in Java and the Dart port both route the same 224 recorded requests, compared at three levels: tile decoding byte-identical, profile evaluation bit-identical, and routes as GeoJSON byte for byte.'
 ---
