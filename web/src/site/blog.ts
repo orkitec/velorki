@@ -53,7 +53,7 @@ const MEDIA_TYPES: Readonly<Record<string, string>> = {
 };
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif']);
 
-const FIELDS = new Set(['title', 'description', 'date', 'updated', 'author', 'category', 'key', 'image', 'imageAlt', 'gpx', 'draft']);
+const FIELDS = new Set(['title', 'description', 'date', 'updated', 'author', 'category', 'key', 'image', 'imageAlt', 'gpx', 'discussion', 'discussionAsk', 'draft']);
 
 export interface BlogPost {
   locale: string;
@@ -74,6 +74,14 @@ export interface BlogPost {
   imageAlt?: string;
   /** A file name beside the post: the ride, drawn on a map and offered as a download. */
   gpx?: string;
+  /**
+   * Where the post is being discussed (a Reddit thread, Hacker News, a
+   * Mastodon post), linked at its end. The site has no comments of its own:
+   * a thread elsewhere needs no account here and loads nobody's script.
+   */
+  discussion?: DiscussionLink[];
+  /** The post's own question to its readers, above the links; a generic one when not given. */
+  discussionAsk?: string;
   draft: boolean;
   /** Absolute path of the Markdown file. */
   file: string;
@@ -81,6 +89,12 @@ export interface BlogPost {
   dir: string | null;
   /** The body without front matter and without a leading h1. */
   markdown: string;
+}
+
+export interface DiscussionLink {
+  url: string;
+  /** Where the link goes, as a reader knows it: `r/FlutterDev`, `Hacker News`, `mastodon.social`. */
+  place: string;
 }
 
 /* ------------------------------------------------------------------ config */
@@ -153,6 +167,49 @@ function optionalString(data: Record<string, unknown>, field: string, file: stri
   return value.trim();
 }
 
+/**
+ * What a discussion link is called on the page, read off the URL so it is
+ * never typed by hand: a subreddit by its name, Hacker News by its own,
+ * anything else by its host.
+ */
+function discussionPlace(url: URL): string {
+  const host = url.hostname.replace(/^(www|old|new)\./, '');
+  if (host === 'reddit.com') {
+    const sub = /^\/r\/([A-Za-z0-9_]+)\//.exec(url.pathname);
+    return sub ? `r/${sub[1]}` : 'Reddit';
+  }
+  if (host === 'news.ycombinator.com') return 'Hacker News';
+  return host;
+}
+
+/** `discussion`: one https URL or a list of them, each a thread rather than a site's front page. */
+function discussionLinks(value: unknown, file: string): DiscussionLink[] | undefined {
+  if (value === undefined || value === null) return undefined;
+  const list = Array.isArray(value) ? value : [value];
+  if (list.length === 0) fail(file, '`discussion` is an empty list');
+  const links = list.map((item) => {
+    let url: URL | null = null;
+    if (typeof item === 'string') {
+      try {
+        url = new URL(item.trim());
+      } catch {
+        url = null;
+      }
+    }
+    if (url === null || url.protocol !== 'https:' || url.username !== '' || url.password !== '') {
+      fail(file, '`discussion` must be an https URL, or a list of them');
+    }
+    if (url.pathname === '/' && url.search === '') fail(file, `\`discussion\`: ${url.href} is a site, not a thread`);
+    return { url: url.href, place: discussionPlace(url) };
+  });
+  const seen = new Set<string>();
+  for (const link of links) {
+    if (seen.has(link.url)) fail(file, `\`discussion\` lists ${link.url} twice`);
+    seen.add(link.url);
+  }
+  return links;
+}
+
 /** A file named in the front matter: beside the post, of an allowed kind. */
 function besideFile(
   name: string | undefined,
@@ -212,6 +269,9 @@ function parsePost(locale: string, slug: string, file: string, dir: string | nul
   if (image !== undefined && imageAlt === undefined) fail(file, '`imageAlt` must describe the cover named in `image`');
   if (image === undefined && imageAlt !== undefined) fail(file, '`imageAlt` without an `image`');
   const gpx = besideFile(optionalString(data, 'gpx', file), 'gpx', new Set(['.gpx']), dir, file);
+  const discussion = discussionLinks(data.discussion, file);
+  const discussionAsk = optionalString(data, 'discussionAsk', file);
+  if (discussionAsk !== undefined && discussion === undefined) fail(file, '`discussionAsk` without a `discussion` to send readers to');
 
   return {
     locale,
@@ -226,6 +286,8 @@ function parsePost(locale: string, slug: string, file: string, dir: string | nul
     ...(image !== undefined ? { image } : {}),
     ...(imageAlt !== undefined ? { imageAlt } : {}),
     ...(gpx !== undefined ? { gpx } : {}),
+    ...(discussion !== undefined ? { discussion } : {}),
+    ...(discussionAsk !== undefined ? { discussionAsk } : {}),
     draft: data.draft === true,
     file,
     dir,

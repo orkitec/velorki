@@ -6,6 +6,8 @@ author: steffen
 category: engineering
 image: cover.png
 imageAlt: 'Three Bluetooth sensors with the bytes each sends and the figure cycling_sensors makes of them: a heart-rate strap sending 00 8C, which is 140 bpm; a cadence sensor on the crank arm, whose two packets give 90 rpm; and a power meter on the chainring spider sending 00 00 F0 00, which is 240 W.'
+discussion: https://www.reddit.com/r/FlutterDev/comments/1yodzdp/heart_rate_cadence_and_power_from_ble_sensors_in/
+discussionAsk: Have a speed, cadence or power sensor? Tell me how it reads, in the thread or as a GitHub issue.
 ---
 
 Velorki records rides, and since version 1.0.1 it can read Bluetooth sensors while it does: heart rate straps, speed and cadence sensors and power meters. The code that turns their packets into figures is now a Dart package of its own, [cycling_sensors](https://pub.dev/packages/cycling_sensors), which works in any Flutter app with any Bluetooth plugin. This post is about what that code has to get right, and why it doesn't touch the Bluetooth radio at all.

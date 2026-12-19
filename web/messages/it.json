@@ -481,6 +481,8 @@
     "downloadGpx": "Scarica il GPX",
     "mapLabel": "Mappa del percorso",
     "mapError": "Non è stato possibile caricare la mappa. Puoi comunque scaricare il file GPX.",
+    "discussionAsk": "Domande o idee su questo articolo?",
+    "discussOn": "Discutine su {place}",
     "feed": "Feed RSS",
     "feedTitle": "Blog di Velorki"
   },

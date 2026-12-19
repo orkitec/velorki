@@ -6,6 +6,8 @@ author: steffen
 category: engineering
 image: cover.png
 imageAlt: 'Timeline of a podcast during three spoken turn cues. Before, the podcast paused at the first cue and stayed paused for the rest of the ride. With speak, it pauses only for each cue and its short silent lead-in, and plays again in between.'
+discussion: https://www.reddit.com/r/FlutterDev/comments/1xoiqud/speak_a_tts_package_for_flutter_that_doesnt_fight/
+discussionAsk: Using speak in your app, or hit a voice or audio-focus problem it doesn't handle? Tell me in the thread or as a GitHub issue.
 ---
 
 Velorki speaks its turn instructions, things like "In 200 metres, turn left." I expected that to be one of the easier parts of a navigation app. In practice it was the part riders noticed most when it went wrong, and fixing it led me to write [speak](https://pub.dev/packages/speak), a small text-to-speech package for Flutter that I now publish on its own.

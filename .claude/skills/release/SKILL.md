@@ -100,4 +100,8 @@ open the run → "Review deployments" → tick `release` → "Approve and deploy
   with `app/tool/fdroid_strip.sh` from `lib/main_fdroid.dart` and signs it with
   its own key, usually two to five days later. Its listing has no release
   notes to paste.
+- **Where it stands:** `gh workflow run store-status.yml` (the maintainer
+  approves it in `release`), then the run's summary (`gh run view <id> --log` prints the same report): the App Store
+  version's review state, the TestFlight builds and every Play track. Play's
+  API cannot see Google's review; Play Console's Publishing overview can.
 - Report what is live, what waits for review, and anything left for the maintainer.
