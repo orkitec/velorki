@@ -16,7 +16,7 @@ Nothing here happens until you switch it on. With every source off, Velorki asks
 | Apple Watch | heart rate, and the ride on your wrist | an iPhone with a watch paired to it |
 | Apple Health or Health Connect | heart rate that something else wrote to the phone | the phone's health app, and one switch |
 
-When two of them report the same thing at the same time, the watch wins over a Bluetooth sensor, and a Bluetooth sensor wins over the health app. A reading counts as current for ten seconds, and when the source that was winning falls silent the next one takes over by itself, so a strap you left at home is simply not there.
+When two of them report the same thing at the same time, the watch wins over a Bluetooth sensor, and a Bluetooth sensor wins over the health app. A reading counts as current for ten seconds, and when the source that was winning falls silent the next one takes over by itself, so a strap you left at home is simply not there. Two Bluetooth sensors that report the same thing do not take turns: Velorki stays with the one it has until that one falls silent. The cadence comes from a power meter when one is connected, and from a cadence sensor otherwise.
 
 ## Turning a source on
 

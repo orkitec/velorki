@@ -19,7 +19,8 @@ const int healthSensorPriority = 1;
 /// ranking is fixed here rather than at every call site: a watch (
 /// [watchSensorPriority]) beats a Bluetooth sensor
 /// ([bluetoothSensorPriority]), which beats a health store
-/// ([healthSensorPriority]).
+/// ([healthSensorPriority]). Between two of the same priority the hub stays
+/// with the one it has.
 abstract interface class SensorSource {
   /// Stable identity of this source, unique among the registered ones.
   String get id;

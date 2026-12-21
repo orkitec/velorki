@@ -168,6 +168,201 @@ void main() {
     },
   );
 
+  group('two sources of the same priority', () {
+    FakeSensorSource cadenceSensor() => FakeSensorSource(
+      id: 'ble:csc',
+      priority: bluetoothSensorPriority,
+      kinds: const {SensorKind.cadence, SensorKind.speed},
+    );
+
+    FakeSensorSource powerMeter() => FakeSensorSource(
+      id: 'ble:power',
+      priority: bluetoothSensorPriority,
+      kinds: const {SensorKind.power, SensorKind.cadence},
+    );
+
+    test('the one that has the reading keeps it', () async {
+      final first = FakeSensorSource(
+        id: 'ble:a',
+        priority: bluetoothSensorPriority,
+      );
+      final second = FakeSensorSource(
+        id: 'ble:b',
+        priority: bluetoothSensorPriority,
+      );
+      addTearDown(first.close);
+      addTearDown(second.close);
+      hub()
+        ..register(first)
+        ..register(second);
+
+      // Two straps a few beats apart, taking turns twice a second.
+      final seen = <int?>[];
+      for (var i = 0; i < 6; i++) {
+        await first.report(SensorKind.heartRate, 140, _at(i));
+        seen.add(snapshot().heartRateBpm);
+        await second.report(
+          SensorKind.heartRate,
+          146,
+          _at(i).add(const Duration(milliseconds: 500)),
+        );
+        seen.add(snapshot().heartRateBpm);
+      }
+
+      expect(seen, everyElement(140), reason: 'no hopping between the two');
+      expect(snapshot().liveSourceIds, {'ble:a', 'ble:b'});
+    });
+
+    test('the other takes over when it falls silent, and keeps it', () async {
+      final first = FakeSensorSource(
+        id: 'ble:a',
+        priority: bluetoothSensorPriority,
+      );
+      final second = FakeSensorSource(
+        id: 'ble:b',
+        priority: bluetoothSensorPriority,
+      );
+      addTearDown(first.close);
+      addTearDown(second.close);
+      hub()
+        ..register(first)
+        ..register(second);
+
+      await first.report(SensorKind.heartRate, 140, _at(0));
+      await second.report(SensorKind.heartRate, 146, _at(1));
+      expect(snapshot().heartRateBpm, 140);
+
+      // The first has said nothing for eleven seconds.
+      await second.report(SensorKind.heartRate, 147, _at(11));
+      expect(snapshot().heartRateBpm, 147);
+
+      // It comes back, but the second has the reading now.
+      await first.report(SensorKind.heartRate, 141, _at(12));
+      await second.report(SensorKind.heartRate, 148, _at(13));
+      expect(snapshot().heartRateBpm, 148);
+    });
+
+    test('unregistering the one that has the reading hands it on', () async {
+      final first = FakeSensorSource(
+        id: 'ble:a',
+        priority: bluetoothSensorPriority,
+      );
+      final second = FakeSensorSource(
+        id: 'ble:b',
+        priority: bluetoothSensorPriority,
+      );
+      addTearDown(first.close);
+      addTearDown(second.close);
+      hub()
+        ..register(first)
+        ..register(second);
+
+      await first.report(SensorKind.heartRate, 140, _at(0));
+      await second.report(SensorKind.heartRate, 146, _at(1));
+      now = _at(1);
+      hub().unregister('ble:a');
+
+      expect(snapshot().heartRateBpm, 146);
+    });
+
+    test('cadence comes from the power meter, not the cadence sensor beside '
+        'it', () async {
+      final csc = cadenceSensor();
+      final meter = powerMeter();
+      addTearDown(csc.close);
+      addTearDown(meter.close);
+      hub()
+        ..register(csc)
+        ..register(meter);
+
+      // The cadence sensor is first, and is always the newer of the two.
+      await csc.report(SensorKind.cadence, 88, _at(0));
+      expect(snapshot().cadenceRpm, 88, reason: 'the only one so far');
+
+      final seen = <int?>[];
+      for (var i = 1; i < 6; i++) {
+        await meter.report(SensorKind.power, 210, _at(i));
+        await meter.report(SensorKind.cadence, 92, _at(i));
+        seen.add(snapshot().cadenceRpm);
+        await csc.report(
+          SensorKind.cadence,
+          88,
+          _at(i).add(const Duration(milliseconds: 500)),
+        );
+        seen.add(snapshot().cadenceRpm);
+      }
+
+      expect(seen, everyElement(92));
+      expect(snapshot().powerW, 210);
+    });
+
+    test('the cadence sensor fills in while the power meter is silent, and '
+        'gives the cadence back', () async {
+      final csc = cadenceSensor();
+      final meter = powerMeter();
+      addTearDown(csc.close);
+      addTearDown(meter.close);
+      hub()
+        ..register(csc)
+        ..register(meter);
+
+      await meter.report(SensorKind.cadence, 92, _at(0));
+      await csc.report(SensorKind.cadence, 88, _at(1));
+      expect(snapshot().cadenceRpm, 92);
+
+      // The meter has dropped its connection.
+      await csc.report(SensorKind.cadence, 87, _at(11));
+      expect(snapshot().cadenceRpm, 87);
+
+      await meter.report(SensorKind.cadence, 91, _at(12));
+      expect(snapshot().cadenceRpm, 91);
+      await csc.report(SensorKind.cadence, 86, _at(13));
+      expect(snapshot().cadenceRpm, 91);
+    });
+
+    test(
+      'speed has no such preference: the one that has it keeps it',
+      () async {
+        final csc = cadenceSensor();
+        final meter = FakeSensorSource(
+          id: 'ble:power',
+          priority: bluetoothSensorPriority,
+          kinds: const {SensorKind.power, SensorKind.speed},
+        );
+        addTearDown(csc.close);
+        addTearDown(meter.close);
+        hub()
+          ..register(csc)
+          ..register(meter);
+
+        await csc.report(SensorKind.speed, 7.5, _at(0));
+        await meter.report(SensorKind.speed, 7.9, _at(1));
+
+        expect(snapshot().speedMps, 7.5);
+      },
+    );
+
+    test('a power meter does not outrank a higher priority', () async {
+      final wrist = FakeSensorSource(
+        id: 'watch',
+        priority: watchSensorPriority,
+        kinds: const {SensorKind.heartRate, SensorKind.cadence},
+      );
+      final meter = powerMeter();
+      addTearDown(wrist.close);
+      addTearDown(meter.close);
+      hub()
+        ..register(wrist)
+        ..register(meter);
+
+      await meter.report(SensorKind.cadence, 92, _at(0));
+      await wrist.report(SensorKind.cadence, 85, _at(1));
+      await meter.report(SensorKind.cadence, 93, _at(2));
+
+      expect(snapshot().cadenceRpm, 85);
+    });
+  });
+
   test('unregistering forgets what the source reported', () async {
     final watch = FakeSensorSource(id: 'watch', priority: watchSensorPriority);
     final health = FakeSensorSource(

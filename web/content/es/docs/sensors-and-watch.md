@@ -16,7 +16,7 @@ Nada de esto ocurre hasta que lo activas. Con todas las fuentes desactivadas, Ve
 | Apple Watch | frecuencia cardiaca, y la salida en tu muñeca | un iPhone con un reloj emparejado |
 | Apple Health o Health Connect | la frecuencia cardiaca que otra cosa escribió en el teléfono | la app de salud del teléfono, y un interruptor |
 
-Cuando dos de ellas informan de lo mismo a la vez, el reloj gana a un sensor Bluetooth, y un sensor Bluetooth gana a la app de salud. Una lectura cuenta como actual durante diez segundos, y cuando la fuente que iba ganando se calla, la siguiente toma el relevo sola, así que una banda que te dejaste en casa simplemente no está.
+Cuando dos de ellas informan de lo mismo a la vez, el reloj gana a un sensor Bluetooth, y un sensor Bluetooth gana a la app de salud. Una lectura cuenta como actual durante diez segundos, y cuando la fuente que iba ganando se calla, la siguiente toma el relevo sola, así que una banda que te dejaste en casa simplemente no está. Dos sensores Bluetooth que informan de lo mismo no se turnan: Velorki se queda con el que tiene hasta que se calla. La cadencia viene del potenciómetro cuando hay uno conectado, y si no, del sensor de cadencia.
 
 ## Activar una fuente
 

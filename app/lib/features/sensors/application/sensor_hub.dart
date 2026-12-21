@@ -28,6 +28,15 @@ DateTime Function() sensorClock(Ref ref) => DateTime.now;
 /// health store and hands back to it when it is put away. The recorder talks
 /// to nothing else.
 ///
+/// Two sources of the same priority do not take turns. The one a kind is
+/// taken from keeps it for as long as it reports, and the other is the
+/// fallback for when it falls silent: two sensors on one crank report a few
+/// hundred milliseconds apart, and the cadence would otherwise hop between
+/// their two numbers on every packet. Cadence has one preference inside a
+/// priority: a
+/// source that also measures power, since the watts beside it come off the
+/// same crank.
+///
 /// The resolution is redone at the moment of each incoming reading, against
 /// that reading's own timestamp rather than a wall clock: a source that has
 /// fallen silent cannot announce it, but the source that takes over from it
@@ -42,6 +51,10 @@ class SensorHub extends _$SensorHub {
   final Map<String, Map<SensorKind, SensorReading>> _latest =
       <String, Map<SensorKind, SensorReading>>{};
 
+  /// The source each kind is taken from at the moment, which is what keeps
+  /// it there while an equal reports beside it.
+  final Map<SensorKind, String> _holders = <SensorKind, String>{};
+
   @override
   SensorSnapshot build() {
     ref.onDispose(() {
@@ -51,6 +64,7 @@ class SensorHub extends _$SensorHub {
       _subscriptions.clear();
       _sources.clear();
       _latest.clear();
+      _holders.clear();
     });
     return SensorSnapshot.empty;
   }
@@ -102,27 +116,56 @@ class SensorHub extends _$SensorHub {
   /// The instant the resolution is made against when no reading supplies one.
   DateTime _now() => ref.read(sensorClockProvider)();
 
+  /// How much the source with [id] is trusted for [kind]: its priority, and
+  /// inside a priority a power meter ahead of the rest for cadence.
+  int _rank(SensorKind kind, String id) {
+    final source = _sources[id];
+    if (source == null) return 0;
+    final besidePower =
+        kind == SensorKind.cadence && source.kinds.contains(SensorKind.power);
+    return source.priority * 2 + (besidePower ? 1 : 0);
+  }
+
+  /// The reading of [kind] the rider sees, out of the fresh [candidates], one
+  /// per source: the best ranked, and among equals the one the kind is
+  /// already taken from, else the newest.
+  SensorReading _pick(SensorKind kind, List<SensorReading> candidates) {
+    var best = -1;
+    for (final reading in candidates) {
+      final rank = _rank(kind, reading.sourceId);
+      if (rank > best) best = rank;
+    }
+    final holder = _holders[kind];
+    SensorReading? newest;
+    for (final reading in candidates) {
+      if (_rank(kind, reading.sourceId) != best) continue;
+      if (reading.sourceId == holder) return reading;
+      if (newest == null || reading.at.isAfter(newest.at)) newest = reading;
+    }
+    return newest!;
+  }
+
   void _publish(DateTime now) {
-    final winners = <SensorKind, SensorReading>{};
+    final fresh = <SensorKind, List<SensorReading>>{};
     final live = <String>{};
     for (final entry in _latest.entries) {
-      final priority = _sources[entry.key]?.priority ?? 0;
       for (final reading in entry.value.values) {
         if (now.difference(reading.at).abs() > sensorStaleness) continue;
         live.add(entry.key);
-        final best = winners[reading.kind];
-        final bestPriority = best == null
-            ? -1
-            : _sources[best.sourceId]?.priority ?? 0;
-        // Same source ranking: the newer reading wins, which is what a second
-        // reading from the one source in the same window means.
-        if (best == null ||
-            priority > bestPriority ||
-            (priority == bestPriority && reading.at.isAfter(best.at))) {
-          winners[reading.kind] = reading;
-        }
+        (fresh[reading.kind] ??= <SensorReading>[]).add(reading);
       }
     }
+    final winners = <SensorKind, SensorReading>{
+      for (final entry in fresh.entries)
+        entry.key: _pick(entry.key, entry.value),
+    };
+    // A kind nobody reports any more has no holder either, so whoever reports
+    // it next is picked afresh.
+    _holders
+      ..clear()
+      ..addAll(<SensorKind, String>{
+        for (final entry in winners.entries) entry.key: entry.value.sourceId,
+      });
 
     final heartRate = winners[SensorKind.heartRate];
     final cadence = winners[SensorKind.cadence];

@@ -16,7 +16,7 @@ Nichts davon passiert, bevor du es einschaltest. Sind alle Quellen aus, fragt Ve
 | Apple Watch | Puls, und die Fahrt am Handgelenk | ein iPhone mit gekoppelter Uhr |
 | Apple Health oder Health Connect | Puls, den etwas anderes aufs Handy geschrieben hat | die Health-App des Handys und einen Schalter |
 
-Melden zwei davon dasselbe zur selben Zeit, gewinnt die Uhr vor einem Bluetooth-Sensor und ein Bluetooth-Sensor vor der Health-App. Ein Wert gilt zehn Sekunden lang als aktuell, und verstummt die führende Quelle, übernimmt die nächste von selbst. Ein Gurt, der zu Hause liegt, ist damit einfach nicht da.
+Melden zwei davon dasselbe zur selben Zeit, gewinnt die Uhr vor einem Bluetooth-Sensor und ein Bluetooth-Sensor vor der Health-App. Ein Wert gilt zehn Sekunden lang als aktuell, und verstummt die führende Quelle, übernimmt die nächste von selbst. Ein Gurt, der zu Hause liegt, ist damit einfach nicht da. Zwei Bluetooth-Sensoren, die dasselbe melden, wechseln sich nicht ab: Velorki bleibt bei dem, den es hat, bis er verstummt. Die Trittfrequenz kommt vom Leistungsmesser, wenn einer verbunden ist, sonst vom Trittfrequenzsensor.
 
 ## Eine Quelle einschalten
 

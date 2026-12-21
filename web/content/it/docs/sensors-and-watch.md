@@ -16,7 +16,7 @@ Niente di tutto questo succede finché non lo attivi. Con tutte le sorgenti disa
 | Apple Watch | frequenza cardiaca, e il giro al polso | un iPhone con un orologio abbinato |
 | Apple Health o Health Connect | la frequenza cardiaca che qualcos'altro ha scritto sul telefono | l'app salute del telefono, e un interruttore |
 
-Quando due di loro riportano la stessa cosa nello stesso momento, l'orologio vince su un sensore Bluetooth, e un sensore Bluetooth vince sull'app salute. Un valore conta come attuale per dieci secondi, e quando la sorgente che stava vincendo tace la successiva prende il suo posto da sola, così una fascia lasciata a casa semplicemente non c'è.
+Quando due di loro riportano la stessa cosa nello stesso momento, l'orologio vince su un sensore Bluetooth, e un sensore Bluetooth vince sull'app salute. Un valore conta come attuale per dieci secondi, e quando la sorgente che stava vincendo tace la successiva prende il suo posto da sola, così una fascia lasciata a casa semplicemente non c'è. Due sensori Bluetooth che riportano la stessa cosa non si alternano: Velorki resta su quello che ha finché non tace. La cadenza viene dal misuratore di potenza quando ce n'è uno collegato, altrimenti dal sensore di cadenza.
 
 ## Attivare una sorgente
 

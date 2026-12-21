@@ -16,7 +16,7 @@ Rien de tout cela n'est actif tant que vous ne l'avez pas activé. Quand toutes 
 | Apple Watch | fréquence cardiaque, et la sortie à votre poignet | un iPhone auquel une montre est associée |
 | Apple Santé ou Health Connect | fréquence cardiaque écrite sur le téléphone par autre chose | l'app santé du téléphone, et un réglage à activer |
 
-Quand deux sources signalent la même mesure en même temps, la montre l'emporte sur un capteur Bluetooth, et un capteur Bluetooth l'emporte sur l'app santé. Une mesure est considérée comme actuelle pendant dix secondes, et quand la source prioritaire ne donne plus signe de vie, la suivante prend le relais d'elle-même : une ceinture oubliée à la maison n'est donc simplement pas là.
+Quand deux sources signalent la même mesure en même temps, la montre l'emporte sur un capteur Bluetooth, et un capteur Bluetooth l'emporte sur l'app santé. Une mesure est considérée comme actuelle pendant dix secondes, et quand la source prioritaire ne donne plus signe de vie, la suivante prend le relais d'elle-même : une ceinture oubliée à la maison n'est donc simplement pas là. Deux capteurs Bluetooth qui signalent la même mesure n'alternent pas : Velorki garde celui qu'il a jusqu'à ce qu'il se taise. La cadence vient du capteur de puissance quand il y en a un de connecté, sinon du capteur de cadence.
 
 ## Activer une source
 

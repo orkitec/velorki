@@ -16,7 +16,7 @@ Niets hiervan gebeurt voordat je het aanzet. Met elke bron uit vraagt Velorki he
 | Apple Watch | hartslag, en de rit om je pols | een iPhone met een gekoppeld horloge |
 | Apple Health of Health Connect | hartslag die iets anders op de telefoon heeft gezet | de gezondheidsapp van de telefoon, en één schakelaar |
 
-Als twee ervan tegelijk hetzelfde melden, wint het horloge van een Bluetooth-sensor, en een Bluetooth-sensor van de gezondheidsapp. Een waarde telt tien seconden als actueel, en als de bron die won stil valt, neemt de volgende het vanzelf over; een band die je thuis hebt laten liggen is er dus gewoon niet.
+Als twee ervan tegelijk hetzelfde melden, wint het horloge van een Bluetooth-sensor, en een Bluetooth-sensor van de gezondheidsapp. Een waarde telt tien seconden als actueel, en als de bron die won stil valt, neemt de volgende het vanzelf over; een band die je thuis hebt laten liggen is er dus gewoon niet. Twee Bluetooth-sensoren die hetzelfde melden wisselen elkaar niet af: Velorki blijft bij de sensor die het heeft tot die stil valt. De cadans komt van een vermogensmeter als er een verbonden is, en anders van de cadanssensor.
 
 ## Een bron aanzetten
 
