@@ -22,7 +22,8 @@ import '../../shared/presentation/wide_panel.dart';
 /// only thing in the app that can raise the health permission prompt, and a
 /// rider who never comes here is never asked. The watch switch raises no
 /// prompt at all: the watch app asks the OS on the *watch* for its heart rate,
-/// the first time the rider opens it. The Bluetooth row raises none either —
+/// the first time the rider opens it. That is why it alone may be on without
+/// a visit here, for a rider who has put Velorki's app on the watch. The Bluetooth row raises none either —
 /// it only opens the screen where the Scan button does.
 class SensorsSection extends ConsumerWidget {
   /// Creates the section.

@@ -99,6 +99,14 @@ class WatchProtocolTest {
     }
 
     @Test
+    fun `the phone saying its watch switch is off`() {
+        assertEquals(
+            PhoneMessage.SwitchedOff,
+            WatchProtocol.decode(wire(map(toWatch.getJSONObject("switchedOff")))),
+        )
+    }
+
+    @Test
     fun `what the watch sends is what the phone expects`() {
         assertEquals(map(fromWatch.getJSONObject("heartRate")), wire(WatchProtocol.heartRate(142, 1789725660000L)))
         // A Long, even for an instant that would fit an Integer: the phone

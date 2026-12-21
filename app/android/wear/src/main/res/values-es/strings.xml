@@ -16,5 +16,6 @@
     <string name="problem_would_not_start">El reloj no pudo iniciar un entrenamiento: %1$s</string>
     <string name="problem_stopped">El entrenamiento se detuvo: %1$s</string>
     <string name="problem_phone_silent">El teléfono no responde. Abre Velorki en el teléfono y vuelve a intentarlo.</string>
+    <string name="problem_switched_off">El reloj está desactivado en Velorki en el teléfono. Actívalo allí en Ajustes → Sensores.</string>
     <string name="notification_channel">Salida</string>
 </resources>

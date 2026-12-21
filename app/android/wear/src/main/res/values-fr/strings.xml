@@ -16,5 +16,6 @@
     <string name="problem_would_not_start">La montre n’a pas pu démarrer d’entraînement : %1$s</string>
     <string name="problem_stopped">L’entraînement s’est arrêté : %1$s</string>
     <string name="problem_phone_silent">Le téléphone ne répond pas. Ouvrez Velorki sur le téléphone et réessayez.</string>
+    <string name="problem_switched_off">La montre est désactivée dans Velorki sur le téléphone. Activez-la là-bas dans Réglages → Capteurs.</string>
     <string name="notification_channel">Sortie</string>
 </resources>

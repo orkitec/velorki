@@ -92,16 +92,22 @@ class _Harness {
     bool enabled = true,
     bool reachable = true,
     bool rest = false,
+    bool switchedOffByRider = false,
+    bool appInstalled = false,
     NavigationProgress? progress,
   }) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       if (enabled) 'sensors.watch': true,
+      if (switchedOffByRider) 'sensors.watch': false,
       if (rest) 'sensors.watch.rest': true,
     });
     final prefs = await SharedPreferences.getInstance();
     final service = FakeRecordingService();
     final navigation = _StubNavigation(progress);
-    final watch = FakeWatchGateway(reachable: reachable);
+    final watch = FakeWatchGateway(
+      reachable: reachable,
+      appInstalled: appInstalled,
+    );
     final clock = _Clock();
     final container = ProviderContainer(
       overrides: <Override>[
@@ -214,7 +220,11 @@ void main() {
 
       expect(harness.container.read(sensorHubProvider).heartRateBpm, isNull);
       expect(harness.watch.contexts, isEmpty);
-      expect(harness.watch.sent, isEmpty);
+      expect(harness.watch.launches, 0);
+      // The one thing the wrist is told: why nothing comes of what it sends.
+      expect(harness.watch.sent, <Object?>[
+        <String, Object?>{watchTypeKey: watchSwitchedOffType},
+      ]);
     });
 
     test('is given up when the switch goes off mid-ride', () async {
@@ -235,6 +245,206 @@ void main() {
         watchAtKey: _start.millisecondsSinceEpoch,
       });
       expect(harness.container.read(sensorHubProvider).heartRateBpm, isNull);
+    });
+  });
+
+  group('a switch the rider never touched', () {
+    test('is on when the watch has the app', () async {
+      final harness = await _Harness.create(enabled: false, appInstalled: true);
+      final settings = harness.container.read(sensorSettingsProvider);
+
+      expect(settings.watch, isTrue);
+      expect(settings.watchChosen, isFalse);
+      // Nothing is written: the stored preferences stay the rider's choices.
+      final prefs = harness.container.read(sharedPreferencesProvider);
+      expect(prefs.containsKey('sensors.watch'), isFalse);
+
+      // And it is the whole link, not a label: the ride reaches the wrist.
+      await harness.record(_snapshot());
+      expect(harness.workouts, <Object?>[watchWorkoutStart]);
+      expect(harness.lastContext?[watchStatusKey], watchStatusActive);
+    });
+
+    test('stays off when the watch has no app', () async {
+      final harness = await _Harness.create(enabled: false);
+
+      expect(harness.container.read(sensorSettingsProvider).watch, isFalse);
+      await harness.record(_snapshot());
+      expect(harness.workouts, isEmpty);
+      expect(harness.watch.contexts, isEmpty);
+    });
+
+    test(
+      'goes on when the watch calls and turns out to have the app',
+      () async {
+        // Asked too early at the start, before the session with the watch
+        // was up: the answer was no.
+        final harness = await _Harness.create(enabled: false);
+        harness.watch.appInstalled = true;
+
+        await harness.tap(watchCommandStart);
+
+        expect(harness.container.read(sensorSettingsProvider).watch, isTrue);
+        expect(
+          harness.watch.sent,
+          isNot(contains(containsPair(watchTypeKey, watchSwitchedOffType))),
+        );
+      },
+    );
+  });
+
+  group('a switch the rider turned off', () {
+    test('stays off though the watch has the app', () async {
+      final harness = await _Harness.create(
+        enabled: false,
+        switchedOffByRider: true,
+        appInstalled: true,
+      );
+      final settings = harness.container.read(sensorSettingsProvider);
+
+      expect(settings.watch, isFalse);
+      expect(settings.watchChosen, isTrue);
+      await harness.record(_snapshot());
+      expect(harness.workouts, isEmpty);
+      expect(harness.watch.contexts, isEmpty);
+      expect(harness.watch.launches, 0);
+    });
+
+    test('is written down when it is turned off after the default put it '
+        'on', () async {
+      final harness = await _Harness.create(enabled: false, appInstalled: true);
+
+      await harness.container
+          .read(sensorSettingsProvider.notifier)
+          .setWatch(false);
+      await harness.settle();
+
+      final prefs = harness.container.read(sharedPreferencesProvider);
+      expect(prefs.getBool('sensors.watch'), isFalse);
+      final settings = harness.container.read(sensorSettingsProvider);
+      expect(settings.watch, isFalse);
+      expect(settings.watchChosen, isTrue);
+    });
+
+    test('tells a watch that sends a heart rate, once in a while', () async {
+      final harness = await _Harness.create(
+        enabled: false,
+        switchedOffByRider: true,
+        appInstalled: true,
+      );
+      Future<void> beat() => harness.fromWatch(<String, Object?>{
+        watchTypeKey: watchHeartRateType,
+        watchBpmKey: 150,
+        watchAtKey: harness.clock.now.millisecondsSinceEpoch,
+      });
+      List<Object?> answers() => <Object?>[
+        for (final message in harness.watch.sent)
+          if (message[watchTypeKey] == watchSwitchedOffType) message,
+      ];
+
+      // A measuring watch sends one a second.
+      for (var i = 0; i < 5; i++) {
+        await beat();
+        harness.clock.advance(const Duration(seconds: 1));
+      }
+      expect(answers(), hasLength(1));
+      expect(harness.container.read(sensorHubProvider).heartRateBpm, isNull);
+
+      harness.clock.advance(watchSwitchedOffGap);
+      await beat();
+      expect(answers(), hasLength(2));
+    });
+
+    test('tells a watch whose Start was tapped, and starts no ride', () async {
+      final harness = await _Harness.create(
+        enabled: false,
+        switchedOffByRider: true,
+      );
+
+      await harness.tap(watchCommandStart);
+
+      expect(harness.watch.sent, <Object?>[
+        <String, Object?>{watchTypeKey: watchSwitchedOffType},
+      ]);
+      expect(harness.service.calls, isEmpty);
+    });
+
+    test('says nothing to what is neither a command nor a reading', () async {
+      final harness = await _Harness.create(
+        enabled: false,
+        switchedOffByRider: true,
+      );
+
+      await harness.fromWatch(<String, Object?>{
+        watchTypeKey: watchHeartRateStoppedType,
+      });
+
+      expect(harness.watch.sent, isEmpty);
+    });
+
+    test('stops saying so once it is on again', () async {
+      final harness = await _Harness.create(
+        enabled: false,
+        switchedOffByRider: true,
+      );
+      await harness.container
+          .read(sensorSettingsProvider.notifier)
+          .setWatch(true);
+      await harness.settle();
+
+      await harness.fromWatch(<String, Object?>{
+        watchTypeKey: watchHeartRateType,
+        watchBpmKey: 150,
+        watchAtKey: _start.millisecondsSinceEpoch,
+      });
+
+      expect(harness.container.read(sensorHubProvider).heartRateBpm, 150);
+      expect(
+        harness.watch.sent,
+        isNot(contains(containsPair(watchTypeKey, watchSwitchedOffType))),
+      );
+    });
+  });
+
+  group('the hint that the watch is off', () {
+    test('is raised when a ride starts, once, on a phone whose watch has the '
+        'app', () async {
+      final harness = await _Harness.create(
+        enabled: false,
+        switchedOffByRider: true,
+        appInstalled: true,
+      );
+      bool hint() => harness.container.read(watchOffHintProvider);
+      expect(hint(), isFalse, reason: 'no ride yet');
+
+      await harness.record(_snapshot());
+      expect(hint(), isTrue);
+
+      harness.container.read(watchOffHintProvider.notifier).dismiss();
+      await harness.finish();
+      await harness.record(_snapshot());
+      expect(hint(), isFalse, reason: 'shown once, ever');
+      final prefs = harness.container.read(sharedPreferencesProvider);
+      expect(prefs.getBool('sensors.watch.offHint'), isTrue);
+    });
+
+    test('is not raised without the watch app', () async {
+      final harness = await _Harness.create(
+        enabled: false,
+        switchedOffByRider: true,
+      );
+
+      await harness.record(_snapshot());
+
+      expect(harness.container.read(watchOffHintProvider), isFalse);
+    });
+
+    test('is not raised while the switch is on', () async {
+      final harness = await _Harness.create(appInstalled: true);
+
+      await harness.record(_snapshot());
+
+      expect(harness.container.read(watchOffHintProvider), isFalse);
     });
   });
 
@@ -626,6 +836,17 @@ void main() {
       expect(harness.watch.sent, <Map<String, Object?>>[
         message(toWatch, 'workoutStart'),
         message(toWatch, 'workoutStop'),
+      ]);
+    });
+
+    test('is what the phone answers a watch while its switch is off', () async {
+      final harness = await _Harness.create(
+        enabled: false,
+        switchedOffByRider: true,
+      );
+      await harness.tap(watchCommandStart);
+      expect(harness.watch.sent, <Map<String, Object?>>[
+        message(toWatch, 'switchedOff'),
       ]);
     });
 

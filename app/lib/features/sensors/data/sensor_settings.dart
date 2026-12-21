@@ -12,13 +12,15 @@ const String _prefsWatchRest = 'sensors.watch.rest';
 /// finished rides are saved there as workouts, whether the rider's watch is
 /// part of the ride, and what a wheel sensor is measuring.
 class SensorSettings {
-  /// Creates the settings. Health and the watch are off until the rider
-  /// switches them on; once Health is on, rides are saved unless they say
-  /// otherwise.
+  /// Creates the settings. Health is off until the rider switches it on,
+  /// and once it is on, rides are saved unless they say otherwise. The watch
+  /// is off too, except for a rider who has put Velorki's app on it and
+  /// never touched the switch (see [SensorSettingsController.adoptWatchApp]).
   const SensorSettings({
     this.health = false,
     this.healthWrite = true,
     this.watch = false,
+    this.watchChosen = false,
     this.watchRest = false,
     this.wheelCircumferenceMm = defaultWheelCircumferenceMm,
   });
@@ -36,6 +38,10 @@ class SensorSettings {
 
   /// Whether the paired Apple Watch measures and steers the ride.
   final bool watch;
+
+  /// Whether the rider has moved the watch switch, either way. Until then
+  /// [watch] follows the wrist: on when Velorki's app is on the watch.
+  final bool watchChosen;
 
   /// Whether the watch ends its workout at every pause and is woken again
   /// when the ride goes on, so the sensor rests at every stop. Off, the
@@ -57,12 +63,14 @@ class SensorSettings {
     bool? health,
     bool? healthWrite,
     bool? watch,
+    bool? watchChosen,
     bool? watchRest,
     int? wheelCircumferenceMm,
   }) => SensorSettings(
     health: health ?? this.health,
     healthWrite: healthWrite ?? this.healthWrite,
     watch: watch ?? this.watch,
+    watchChosen: watchChosen ?? this.watchChosen,
     watchRest: watchRest ?? this.watchRest,
     wheelCircumferenceMm: wheelCircumferenceMm ?? this.wheelCircumferenceMm,
   );
@@ -74,12 +82,19 @@ class SensorSettings {
           other.health == health &&
           other.healthWrite == healthWrite &&
           other.watch == watch &&
+          other.watchChosen == watchChosen &&
           other.watchRest == watchRest &&
           other.wheelCircumferenceMm == wheelCircumferenceMm;
 
   @override
-  int get hashCode =>
-      Object.hash(health, healthWrite, watch, watchRest, wheelCircumferenceMm);
+  int get hashCode => Object.hash(
+    health,
+    healthWrite,
+    watch,
+    watchChosen,
+    watchRest,
+    wheelCircumferenceMm,
+  );
 
   @override
   String toString() =>
@@ -94,14 +109,24 @@ class SensorSettings {
 /// default, so the stored preferences only ever hold the choices the rider
 /// actually made — and an app that has never been to this section holds
 /// nothing at all, which is what "everything optional" means here.
+///
+/// The watch switch is the one with three states, because its default
+/// depends on the wrist: on for a rider whose watch has Velorki's app, off
+/// for everyone else. So both of its positions are written, and no key means
+/// the rider has not chosen.
 class SensorSettingsController extends Notifier<SensorSettings> {
+  /// Whether the watch is known to have Velorki's app on it, which is what
+  /// the switch stands at until the rider moves it.
+  bool _watchAppInstalled = false;
+
   @override
   SensorSettings build() {
     final prefs = ref.watch(sharedPreferencesProvider);
     return SensorSettings(
       health: prefs.getBool(_prefsHealth) ?? false,
       healthWrite: prefs.getBool(_prefsHealthWrite) ?? true,
-      watch: prefs.getBool(_prefsWatch) ?? false,
+      watch: prefs.getBool(_prefsWatch) ?? _watchAppInstalled,
+      watchChosen: prefs.containsKey(_prefsWatch),
       watchRest: prefs.getBool(_prefsWatchRest) ?? false,
       wheelCircumferenceMm:
           prefs.getInt(prefsWheelCircumferenceMm) ??
@@ -129,10 +154,27 @@ class SensorSettingsController extends Notifier<SensorSettings> {
   ///
   /// Switching it on is what registers the watch with the hub and lets the
   /// two apps talk; until then nothing reaches the wrist, and the watch app
-  /// asks the OS on the watch for nothing.
+  /// asks the OS on the watch for nothing. Written either way: off is a
+  /// choice too, and it has to outlast [adoptWatchApp].
   Future<void> setWatch(bool value) async {
-    await _write(_prefsWatch, value, defaultValue: false);
-    state = state.copyWith(watch: value);
+    await ref.read(sharedPreferencesProvider).setBool(_prefsWatch, value);
+    state = state.copyWith(watch: value, watchChosen: true);
+  }
+
+  /// The watch has Velorki's app on it: the switch is on from here, unless
+  /// the rider has chosen.
+  ///
+  /// Putting the app on the watch is the rider's yes. A watch app that
+  /// measures a pulse the phone then ignores, because of a switch nobody
+  /// mentioned, is a ride without a heart rate. Nothing is written: the
+  /// stored preferences stay the rider's own choices, and a watch app taken
+  /// off again is a switch that is off again at the next start. No prompt
+  /// follows from this, on the phone or the watch.
+  void adoptWatchApp() {
+    _watchAppInstalled = true;
+    if (!state.watchChosen && !state.watch) {
+      state = state.copyWith(watch: true);
+    }
   }
 
   /// Switches resting the watch's sensor at every pause on or off.

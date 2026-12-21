@@ -20,5 +20,6 @@
     <string name="problem_would_not_start">The watch would not start a workout: %1$s</string>
     <string name="problem_stopped">The workout stopped: %1$s</string>
     <string name="problem_phone_silent">The phone did not answer. Open Velorki on the phone and try again.</string>
+    <string name="problem_switched_off">The watch is switched off in Velorki on the phone. Turn it on there under Settings → Sensors.</string>
     <string name="notification_channel">Ride</string>
 </resources>

@@ -408,6 +408,7 @@ private fun Footnote(text: String) {
 private fun problemText(problem: Problem): String = when (problem) {
     Problem.HealthAccess -> stringResource(R.string.problem_health_access)
     Problem.PhoneSilent -> stringResource(R.string.problem_phone_silent)
+    Problem.SwitchedOff -> stringResource(R.string.problem_switched_off)
     is Problem.WouldNotStart -> stringResource(R.string.problem_would_not_start, problem.detail)
     is Problem.Stopped -> stringResource(R.string.problem_stopped, problem.detail)
 }

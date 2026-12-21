@@ -61,6 +61,10 @@ final class RideSession: NSObject, ObservableObject {
     private var session: HKWorkoutSession?
     private var builder: HKLiveWorkoutBuilder?
 
+    /// The phone has said its watch switch is off; cleared by the next
+    /// context, which only a phone with the switch on sends.
+    private var switchedOff = false
+
     /// The cue the last haptic was played for, so each one is felt once.
     private var lastCue: Double = 0
 
@@ -278,8 +282,28 @@ final class RideSession: NSObject, ObservableObject {
         WKInterfaceDevice.current().play(offRoute ? .failure : .notification)
     }
 
+    /// The phone's watch switch is off: nothing sent from here is used.
+    ///
+    /// The phone says so in answer to a command or a heart rate. Measuring
+    /// on would only cost battery, so the session ends, the command stops
+    /// being resent, and the wrist says where the switch is.
+    private func phoneSwitchedOff() {
+        note("The phone's watch switch is off")
+        pending = nil
+        retry?.invalidate()
+        retry = nil
+        endWorkout("the phone's watch switch is off")
+        switchedOff = true
+        problem = String(localized: "The watch is switched off in Velorki on the phone. Turn it on there under Settings → Sensors.")
+    }
+
     private func apply(_ context: [String: Any]) {
         status = context["status"] as? String ?? "idle"
+        // A context only ever comes from a phone whose switch is on.
+        if switchedOff {
+            switchedOff = false
+            problem = nil
+        }
         note("Context: status \(status), session \(session == nil ? "none" : "up")")
         confirm(status)
         // The phone may have ended the ride while this app was not reachable
@@ -348,6 +372,10 @@ extension RideSession: WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        if message["type"] as? String == "switchedOff" {
+            DispatchQueue.main.async { self.phoneSwitchedOff() }
+            return
+        }
         guard
             message["type"] as? String == "workout",
             let action = message["action"] as? String

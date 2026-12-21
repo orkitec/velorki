@@ -308,6 +308,7 @@
   "recordingLocationDenied": "Velorki ha bisogno dell'accesso alla posizione per registrare un giro.",
   "recordingLocationServiceOff": "Attiva la posizione del dispositivo per registrare un giro.",
   "recordingNotificationDenied": "Senza il permesso per le notifiche Android interrompe la registrazione quando esci dall'app.",
+  "recordingWatchOff": "Il tuo orologio è disattivato in Velorki, quindi non dà la frequenza cardiaca a questo giro.",
   "recordingOpenSettings": "Impostazioni",
   "recordingBatteryTitle": "Continua a registrare in background",
   "recordingBatteryBody": "Android può interrompere la registrazione mentre il telefono è in standby. Nelle impostazioni della batteria che si aprono, scegli Velorki e consenti l'uso della batteria senza limitazioni (su alcuni telefoni: non ottimizzata), così la traccia resta completa. Te lo chiediamo una sola volta.",

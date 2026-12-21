@@ -1515,6 +1515,10 @@
   "@recordingNotificationDenied": {
     "description": "Shown when the notification permission was refused"
   },
+  "recordingWatchOff": "Your watch is switched off in Velorki, so it adds no heart rate to this ride.",
+  "@recordingWatchOff": {
+    "description": "Snack bar on the Record tab, shown once when a ride starts while the watch switch is off on a phone whose watch has the Velorki app; its action opens Settings → Sensors"
+  },
   "recordingOpenSettings": "Settings",
   "@recordingOpenSettings": {
     "description": "Snack bar action that opens the system settings page of the app"

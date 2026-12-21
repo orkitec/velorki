@@ -16,5 +16,6 @@
     <string name="problem_would_not_start">Het horloge kon geen training starten: %1$s</string>
     <string name="problem_stopped">De training is gestopt: %1$s</string>
     <string name="problem_phone_silent">De telefoon antwoordt niet. Open Velorki op de telefoon en probeer het opnieuw.</string>
+    <string name="problem_switched_off">Het horloge staat uit in Velorki op de telefoon. Zet het daar aan onder Instellingen → Sensoren.</string>
     <string name="notification_channel">Rit</string>
 </resources>

@@ -62,6 +62,9 @@ sealed interface Problem {
 
     /** A command the phone never confirmed. */
     data object PhoneSilent : Problem
+
+    /** The phone's watch switch is off; the next context clears it. */
+    data object SwitchedOff : Problem
 }
 
 /** Everything the screen is drawn from. */
@@ -187,12 +190,26 @@ class RideSession(
             log("Phone asks workout ${if (message.start) "start" else "stop"}")
             if (message.start) startWorkout() else endWorkout("phone asked")
         }
+        PhoneMessage.SwitchedOff -> {
+            log("Phone says its watch switch is off")
+            pending = null
+            retry?.cancel()
+            retry = null
+            endWorkout("the phone's watch switch is off")
+            _state.update { it.copy(problem = Problem.SwitchedOff) }
+        }
     }
 
     fun apply(context: RideContext) {
         val status = context.status
         log("Context: status $status, workout $workout")
-        _state.update { it.copy(context = context) }
+        // A context only ever comes from a phone whose switch is on.
+        _state.update {
+            it.copy(
+                context = context,
+                problem = if (it.problem == Problem.SwitchedOff) null else it.problem,
+            )
+        }
         confirm(status)
         // The phone may have ended the ride while this app was out of reach
         // for its stop message; the context says so, and the workout goes.

@@ -68,12 +68,12 @@ The watch app is a display and a sensor, never a second recorder. The phone reco
 
 ### Getting the watch app
 
-Velorki's watch app ships inside the iPhone app. It arrives on the watch by itself if your watch installs companion apps automatically; otherwise open the **Watch** app on the iPhone and install Velorki from the list of available apps. Then switch **Apple Watch** on in **Settings → Sensors**; that also asks once to post notifications, for the one described under the buttons. The first time a workout starts on the watch, the watch asks for permission to read your heart rate. That prompt comes from the watch, not from the phone.
+Velorki's watch app ships inside the iPhone app. It arrives on the watch by itself if your watch installs companion apps automatically; otherwise open the **Watch** app on the iPhone and install Velorki from the list of available apps. With the watch app installed, **Apple Watch** in **Settings → Sensors** is on by itself until you switch it off. While it is off, the **Record** tab says so once when a ride starts, and the watch says so when you use its app. Switching it on by hand also asks once to post notifications, for the one described under the buttons. The first time a workout starts on the watch, the watch asks for permission to read your heart rate. That prompt comes from the watch, not from the phone.
 
 ### What the watch shows
 
 - Your **heart rate** in large figures, with the heart beating while the watch measures; two dashes while nothing is measuring, and the last reading dimmed while the ride is paused. The heart and the buttons take the accent colour you chose in the app.
-- A line in orange when something is wrong: Health access refused, a workout the watch would not run, or a phone that did not answer.
+- A line in orange when something is wrong: Health access refused, a workout the watch would not run, a phone that did not answer, or a phone where **Apple Watch** is switched off.
 - While a ride runs, its distance, the elapsed clock and the speed, and **Paused** when it is paused. The phone formats all of them, so they are in your units and your language.
 - The next turn with its icon, its name and the distance to it, as the lock screen has it, in orange while you are off route; once a way back or a new route is worked out, its turns.
 - One tap on the wrist when a turn cue is due, and one when you leave the route. A watch that slept through three turns taps once rather than three times.

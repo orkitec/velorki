@@ -68,12 +68,12 @@ De horloge-app is een scherm en een sensor, nooit een tweede recorder. De telefo
 
 ### De horloge-app krijgen
 
-De horloge-app van Velorki zit in de iPhone-app. Hij komt vanzelf op het horloge als je horloge bijbehorende apps automatisch installeert; open anders de app **Watch** op de iPhone en installeer Velorki uit de lijst met beschikbare apps. Zet daarna **Apple Watch** aan in **Instellingen → Sensoren**; dat vraagt ook één keer of Velorki meldingen mag tonen, voor de melding die onder de knoppen wordt beschreven. De eerste keer dat er een training op het horloge start, vraagt het horloge toestemming om je hartslag te lezen. Die vraag komt van het horloge, niet van de telefoon.
+De horloge-app van Velorki zit in de iPhone-app. Hij komt vanzelf op het horloge als je horloge bijbehorende apps automatisch installeert; open anders de app **Watch** op de iPhone en installeer Velorki uit de lijst met beschikbare apps. Als de horloge-app is geïnstalleerd, staat **Apple Watch** in **Instellingen → Sensoren** vanzelf aan tot je het uitzet. Zolang het uit staat, zegt het tabblad **Opnemen** dat één keer bij de start van een rit, en het horloge zegt het als je zijn app gebruikt. Zet je het met de hand aan, dan vraagt dat ook één keer of Velorki meldingen mag tonen, voor de melding die onder de knoppen wordt beschreven. De eerste keer dat er een training op het horloge start, vraagt het horloge toestemming om je hartslag te lezen. Die vraag komt van het horloge, niet van de telefoon.
 
 ### Wat het horloge toont
 
 - Je **hartslag** in grote cijfers, met een kloppend hart zolang het horloge meet; twee streepjes zolang er niets gemeten wordt, en de laatste waarde gedimd zolang de rit gepauzeerd is. Het hart en de knoppen krijgen de accentkleur die je in de app hebt gekozen.
-- Een regel in oranje als er iets mis is: toegang tot Gezondheid geweigerd, een training die het horloge niet wilde starten, of een telefoon die niet antwoordde.
+- Een regel in oranje als er iets mis is: toegang tot Gezondheid geweigerd, een training die het horloge niet wilde starten, een telefoon die niet antwoordde, of een telefoon waarop **Apple Watch** uit staat.
 - Zolang een rit loopt de afstand, de verstreken tijd en de snelheid, en **Gepauzeerd** als hij gepauzeerd is. De telefoon maakt ze allemaal op, dus ze staan in jouw eenheden en jouw taal.
 - De volgende afslag met pictogram, naam en afstand, zoals op het toegangsscherm, in oranje zolang je van de route af bent; zodra een weg terug of een nieuwe route berekend is, de afslagen daarvan.
 - Eén tik op je pols als een afslagaanwijzing komt, en één als je de route verlaat. Een horloge dat drie afslagen heeft verslapen, tikt één keer in plaats van drie keer.

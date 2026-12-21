@@ -443,6 +443,40 @@
         }
       }
     },
+    "The watch is switched off in Velorki on the phone. Turn it on there under Settings → Sensors." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Uhr ist in Velorki auf dem Handy ausgeschaltet. Schalte sie dort unter Optionen → Sensoren ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj está desactivado en Velorki en el teléfono. Actívalo allí en Ajustes → Sensores."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La montre est désactivée dans Velorki sur le téléphone. Activez-la là-bas dans Réglages → Capteurs."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'orologio è disattivato in Velorki sul telefono. Attivalo lì in Opzioni → Sensori."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het horloge staat uit in Velorki op de telefoon. Zet het daar aan onder Instellingen → Sensoren."
+          }
+        }
+      }
+    },
     "The watch would not start a workout: %@" : {
       "localizations" : {
         "de" : {

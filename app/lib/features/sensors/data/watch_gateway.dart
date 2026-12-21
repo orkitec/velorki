@@ -21,6 +21,10 @@ abstract interface class WatchGateway {
   /// Whether a watch is paired with this phone.
   Future<bool> isPaired();
 
+  /// Whether Velorki's app is on the paired watch. Always false on Android,
+  /// where the Data Layer does not say.
+  Future<bool> isAppInstalled();
+
   /// Whether the watch app is running and can be reached right now.
   Future<bool> isReachable();
 

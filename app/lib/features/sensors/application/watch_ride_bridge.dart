@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../app/app_config.dart';
 import '../../navigation/application/navigation_controller.dart';
 import '../../recording/application/recording_controller.dart';
 import '../../recording/application/ride_finish_request.dart';
@@ -28,6 +29,25 @@ final Logger _log = Logger('velorki.sensors.watch');
 @Riverpod(keepAlive: true)
 DateTime Function() watchClock(Ref ref) => DateTime.now;
 
+/// Says, once, that the watch is switched off: a ride has started on a
+/// phone whose watch has Velorki's app while the rider's switch is off. The
+/// Record screen shows it and the rider puts it away.
+@Riverpod(keepAlive: true)
+class WatchOffHint extends _$WatchOffHint {
+  @override
+  bool build() => false;
+
+  /// Shows the hint.
+  void raise() => state = true;
+
+  /// The rider has seen it.
+  void dismiss() => state = false;
+}
+
+/// Where it is written down that [WatchOffHint] has been shown, so it is
+/// shown once.
+const String _prefsOffHint = 'sensors.watch.offHint';
+
 /// Everything that passes between the phone and the watch app while the
 /// "Apple Watch" switch is on.
 ///
@@ -44,6 +64,12 @@ DateTime Function() watchClock(Ref ref) => DateTime.now;
 ///    cue changes;
 ///  * the buttons on the wrist drive the recorder, and a ride starting or
 ///    ending asks the watch to start or end its own workout session.
+///
+/// With the switch off there is one thing left: a watch that sends a command
+/// or a heart rate anyway is told the switch is off
+/// ([watchSwitchedOffType]), so the wrist can say so. And where the rider
+/// has not chosen, the switch follows the watch: on when Velorki's app is on
+/// it (see [SensorSettingsController.adoptWatchApp]).
 ///
 /// Kept alive and read once in `bootstrap()`, exactly like the sensor sources
 /// controller: a provider nobody reads is one that never exists, and then it
@@ -65,6 +91,13 @@ class WatchRideBridge extends _$WatchRideBridge {
   WatchGateway? _gateway;
   WatchSensorSource? _source;
   StreamSubscription<Map<String, Object?>>? _messages;
+
+  /// What the watch sends while the switch is off, when the watch was last
+  /// told so, and whether a ride was running on the previous pass with the
+  /// switch off.
+  StreamSubscription<Map<String, Object?>>? _offMessages;
+  DateTime? _offSaidAt;
+  bool _ridingWhileOff = false;
 
   /// The work queued so far, so two changes in quick succession are applied
   /// in order rather than racing each other. Tests await it.
@@ -99,6 +132,7 @@ class WatchRideBridge extends _$WatchRideBridge {
     ref.listen(unitSystemProvider, (previous, next) => _schedule());
     ref.listen(appearanceSettingProvider, (previous, next) => _schedule());
     ref.onDispose(_shutdown);
+    _schedule(_adoptWatchApp);
     _schedule();
   }
 
@@ -116,17 +150,80 @@ class WatchRideBridge extends _$WatchRideBridge {
         );
   }
 
+  /// Puts the switch on for a rider who has Velorki's app on the watch and
+  /// has never moved the switch.
+  Future<void> _adoptWatchApp() async {
+    final gateway = ref.read(watchGatewayProvider);
+    if (gateway == null) return;
+    if (ref.read(sensorSettingsProvider).watchChosen) return;
+    if (await gateway.isAppInstalled()) {
+      ref.read(sensorSettingsProvider.notifier).adoptWatchApp();
+    }
+  }
+
   Future<void> _sync() async {
     final gateway = ref.read(watchGatewayProvider);
-    if (gateway == null || !ref.read(sensorSettingsProvider).watch) {
+    if (gateway == null) {
       await _detach();
       return;
     }
+    if (!ref.read(sensorSettingsProvider).watch) {
+      await _detach();
+      _offMessages ??= gateway.messages.listen(
+        (message) => _schedule(() => _answerWhileOff(gateway, message)),
+      );
+      await _hintWhileOff(gateway);
+      return;
+    }
+    await _offMessages?.cancel();
+    _offMessages = null;
+    _ridingWhileOff = false;
     _attach(gateway);
     await _followRide(gateway);
     await _followPause(gateway);
     await _watchdog(gateway);
     await _pushContext(gateway);
+  }
+
+  /// Tells a watch that calls while the switch is off that it is off.
+  ///
+  /// Only a command or a heart rate is answered, and at most every
+  /// [watchSwitchedOffGap]. Nothing the message carries is read or kept.
+  Future<void> _answerWhileOff(
+    WatchGateway gateway,
+    Map<String, Object?> message,
+  ) async {
+    final type = message[watchTypeKey];
+    if (type != watchHeartRateType && type != watchCommandType) return;
+    if (ref.read(sensorSettingsProvider).watch) return;
+    // A watch that calls has the app. Where the rider has not chosen, that
+    // is the default the start of the app may have asked for too early.
+    if (!ref.read(sensorSettingsProvider).watchChosen &&
+        await gateway.isAppInstalled()) {
+      ref.read(sensorSettingsProvider.notifier).adoptWatchApp();
+      return;
+    }
+    final now = ref.read(watchClockProvider)();
+    final said = _offSaidAt;
+    if (said != null && now.difference(said) < watchSwitchedOffGap) return;
+    _offSaidAt = now;
+    await gateway.sendMessage(<String, Object?>{
+      watchTypeKey: watchSwitchedOffType,
+    });
+  }
+
+  /// Raises [WatchOffHint] when a ride starts with the switch off on a phone
+  /// whose watch has the app: once, ever.
+  Future<void> _hintWhileOff(WatchGateway gateway) async {
+    final riding = ref.read(recordingControllerProvider).isRecording;
+    if (riding == _ridingWhileOff) return;
+    _ridingWhileOff = riding;
+    if (!riding) return;
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (prefs.getBool(_prefsOffHint) ?? false) return;
+    if (!await gateway.isAppInstalled()) return;
+    await prefs.setBool(_prefsOffHint, true);
+    ref.read(watchOffHintProvider.notifier).raise();
   }
 
   /// Launches the watch app again when its readings stop mid-ride.
@@ -336,6 +433,8 @@ class WatchRideBridge extends _$WatchRideBridge {
     _gateway = null;
     unawaited(_messages?.cancel());
     _messages = null;
+    unawaited(_offMessages?.cancel());
+    _offMessages = null;
     if (source != null) unawaited(source.dispose());
   }
 

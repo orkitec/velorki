@@ -47,6 +47,9 @@ object WatchProtocol {
     /** The context again as a message, which Wear OS delivers at once. */
     const val TYPE_CONTEXT = "context"
 
+    /** The phone's watch switch is off: nothing the watch sends is used. */
+    const val TYPE_SWITCHED_OFF = "switchedOff"
+
     // the context
     const val STATUS = "status"
     const val STATUS_IDLE = "idle"
@@ -79,6 +82,7 @@ object WatchProtocol {
             else -> null
         }
         TYPE_CONTEXT -> PhoneMessage.Context(decodeContext(message))
+        TYPE_SWITCHED_OFF -> PhoneMessage.SwitchedOff
         else -> null
     }
 
@@ -162,4 +166,7 @@ data class RideContext(
 sealed interface PhoneMessage {
     data class Workout(val start: Boolean) : PhoneMessage
     data class Context(val context: RideContext) : PhoneMessage
+
+    /** The phone's watch switch is off; the next context means it is on again. */
+    data object SwitchedOff : PhoneMessage
 }

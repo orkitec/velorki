@@ -82,6 +82,17 @@ const String watchWorkoutStop = 'stop';
 /// it, and the iPhone never sends it.
 const String watchContextType = 'context';
 
+/// `{"type": "switchedOff"}`: the phone's watch switch is off, so nothing
+/// the watch sends is used. The answer to a watch that sends a command or a
+/// heart rate anyway, so the wrist can say why nothing happens instead of
+/// measuring into the void. The watch ends its workout and shows where the
+/// switch is; the next context it is given means the switch is back on.
+const String watchSwitchedOffType = 'switchedOff';
+
+/// The least time between two [watchSwitchedOffType] answers: a watch that
+/// measures sends a heart rate every second.
+const Duration watchSwitchedOffGap = Duration(seconds: 10);
+
 // ------------------------------------------------- phone → watch context
 
 /// What the ride is doing: [watchStatusIdle], [watchStatusActive] or

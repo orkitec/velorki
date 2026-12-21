@@ -68,12 +68,12 @@ La app del reloj es una pantalla y un sensor, nunca una segunda grabadora. El te
 
 ### Conseguir la app del reloj
 
-La app de Velorki para el reloj viene dentro de la app del iPhone. Llega al reloj sola si tu reloj instala automáticamente las apps complementarias; si no, abre la app **Watch** en el iPhone e instala Velorki desde la lista de apps disponibles. Después activa **Apple Watch** en **Ajustes → Sensores**; eso también pide una vez permiso para enviar notificaciones, para la que se describe bajo los botones. La primera vez que empieza un entrenamiento en el reloj, el reloj pide permiso para leer tu frecuencia cardiaca. Esa solicitud viene del reloj, no del teléfono.
+La app de Velorki para el reloj viene dentro de la app del iPhone. Llega al reloj sola si tu reloj instala automáticamente las apps complementarias; si no, abre la app **Watch** en el iPhone e instala Velorki desde la lista de apps disponibles. Con la app del reloj instalada, **Apple Watch** en **Ajustes → Sensores** está activado por sí solo hasta que lo desactives. Mientras está desactivado, la pestaña **Grabar** lo dice una vez al empezar una salida, y el reloj lo dice cuando usas su app. Activarlo a mano también pide una vez permiso para enviar notificaciones, para la que se describe bajo los botones. La primera vez que empieza un entrenamiento en el reloj, el reloj pide permiso para leer tu frecuencia cardiaca. Esa solicitud viene del reloj, no del teléfono.
 
 ### Qué muestra el reloj
 
 - Tu **frecuencia cardiaca** en cifras grandes, con el corazón latiendo mientras el reloj mide; dos guiones mientras no mide nada, y la última lectura atenuada mientras la salida está en pausa. El corazón y los botones toman el color de acento que elegiste en la app.
-- Una línea en naranja cuando algo va mal: acceso a Salud rechazado, un entrenamiento que el reloj no quiso iniciar o un teléfono que no respondió.
+- Una línea en naranja cuando algo va mal: acceso a Salud rechazado, un entrenamiento que el reloj no quiso iniciar un teléfono que no respondió o un teléfono en el que **Apple Watch** está desactivado.
 - Mientras corre una salida, su distancia, el cronómetro y la velocidad, y **En pausa** cuando está en pausa. Todo lo formatea el teléfono, así que está en tus unidades y tu idioma.
 - El siguiente giro con su icono, su nombre y la distancia hasta él, como en la pantalla de bloqueo, en naranja mientras estás fuera de la ruta; en cuanto se calcula un camino de vuelta o una ruta nueva, sus giros.
 - Un toque en la muñeca cuando toca una indicación de giro, y uno cuando te sales de la ruta. Un reloj que se ha dormido durante tres giros da un solo toque en lugar de tres.

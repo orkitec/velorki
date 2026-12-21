@@ -167,6 +167,36 @@ class RideSessionTest {
     }
 
     @Test
+    fun `a phone with the watch switched off ends the measuring and says so`() = runTest {
+        val session = session()
+        session.apply(active)
+        session.onStarted()
+        session.receive(PhoneMessage.SwitchedOff)
+        assertEquals(listOf("start", "end"), monitor.calls)
+        assertEquals(false, session.state.value.measuring)
+        assertEquals(Problem.SwitchedOff, session.state.value.problem)
+    }
+
+    @Test
+    fun `a phone with the watch switched off stops the command being resent`() = runTest {
+        val session = session()
+        session.start()
+        session.receive(PhoneMessage.SwitchedOff)
+        advanceTimeBy(RideSession.RETRY_EVERY_MS * 10)
+        runCurrent()
+        assertEquals(listOf("start"), commands())
+        assertEquals(Problem.SwitchedOff, session.state.value.problem)
+    }
+
+    @Test
+    fun `the next context clears the switched off problem`() = runTest {
+        val session = session()
+        session.receive(PhoneMessage.SwitchedOff)
+        session.apply(idle)
+        assertNull(session.state.value.problem)
+    }
+
+    @Test
     fun `start sends the command and measures, finish ends both`() = runTest {
         val session = session()
         session.start()

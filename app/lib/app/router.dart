@@ -52,6 +52,9 @@ const String settingsRoute = '/settings';
 /// Settings → Connections, over the settings overview.
 const String settingsConnectionsRoute = '$settingsRoute/connections';
 
+/// Settings → Sensors, over the settings overview.
+const String settingsSensorsRoute = '$settingsRoute/sensors';
+
 /// The import preview, outside the tab shell so it covers whichever tab is
 /// showing when a file arrives. The [ImportCandidate] travels in `extra`.
 const String importRoute = '/import';
@@ -252,6 +255,14 @@ GoRouter createRouter({
                       key: state.pageKey,
                       name: state.name ?? state.path,
                       child: const SettingsTopicPage(SettingsTopic.connections),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'sensors',
+                    pageBuilder: (context, state) => ColumnPage<void>(
+                      key: state.pageKey,
+                      name: state.name ?? state.path,
+                      child: const SettingsTopicPage(SettingsTopic.sensors),
                     ),
                   ),
                 ],

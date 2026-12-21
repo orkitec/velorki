@@ -2,6 +2,7 @@ import Flutter
 import HealthKit
 import UIKit
 import UserNotifications
+import WatchConnectivity
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -14,6 +15,7 @@ import UserNotifications
   private static let orientationChannelName = "velorki/orientation"
   private static let launchWorkoutMethod = "launchWorkout"
   private static let notifyRideStartedMethod = "notifyRideStarted"
+  private static let watchAppInstalledMethod = "isWatchAppInstalled"
   private static let rideStartedNotificationId = "velorki-watch-ride"
   /// One store for the app: a temporary would be gone before watchOS answers.
   private static let healthStore = HKHealthStore()
@@ -202,6 +204,10 @@ import UserNotifications
       notifyRideStarted(call.arguments as? [String: Any], result: result)
       return
     }
+    if call.method == watchAppInstalledMethod {
+      watchAppInstalled(tries: 20, result: result)
+      return
+    }
     guard call.method == launchWorkoutMethod else {
       result(FlutterMethodNotImplemented)
       return
@@ -220,6 +226,31 @@ import UserNotifications
         NSLog("velorki: watch app launched for a workout: \(launched)")
       }
       DispatchQueue.main.async { result(launched) }
+    }
+  }
+
+  /// Whether Velorki's app is on the paired watch.
+  ///
+  /// WatchConnectivity only knows once its session is activated, which the
+  /// `watch_connectivity` plugin asks for when it registers and which takes
+  /// a moment; Dart asks at the start of the app, so the answer waits for
+  /// the session, two seconds at most, and is no after that.
+  private static func watchAppInstalled(tries: Int, result: @escaping FlutterResult) {
+    guard WCSession.isSupported() else {
+      result(false)
+      return
+    }
+    let session = WCSession.default
+    if session.activationState == .activated {
+      result(session.isPaired && session.isWatchAppInstalled)
+      return
+    }
+    guard tries > 0 else {
+      result(false)
+      return
+    }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+      watchAppInstalled(tries: tries - 1, result: result)
     }
   }
 

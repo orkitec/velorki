@@ -86,6 +86,18 @@ class PluginWatchGateway implements WatchGateway {
   Future<bool> isPaired() => _guard('isPaired', false, () => _watch.isPaired);
 
   @override
+  Future<bool> isAppInstalled() async {
+    if (_platform == TargetPlatform.android) return false;
+    try {
+      return await _channel.invokeMethod<bool>('isWatchAppInstalled') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
   Future<bool> isReachable() =>
       _guard('isReachable', false, () => _watch.isReachable);
 

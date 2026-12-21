@@ -308,6 +308,7 @@
   "recordingLocationDenied": "Velorki a besoin d’accéder à votre position pour enregistrer une sortie.",
   "recordingLocationServiceOff": "Activez la localisation de l’appareil pour enregistrer une sortie.",
   "recordingNotificationDenied": "Sans l’autorisation des notifications, Android arrête l’enregistrement dès que vous quittez l’app.",
+  "recordingWatchOff": "Votre montre est désactivée dans Velorki : elle ne donne pas de fréquence cardiaque à cette sortie.",
   "recordingOpenSettings": "Réglages",
   "recordingBatteryTitle": "Continuer l’enregistrement en arrière-plan",
   "recordingBatteryBody": "Android peut arrêter l’enregistrement pendant la mise en veille du téléphone. Dans les réglages de batterie qui s’ouvrent, choisissez Velorki et autorisez une utilisation sans restriction de la batterie (sur certains téléphones : non optimisée), et la trace restera complète. La question n’est posée qu’une fois.",

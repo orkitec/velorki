@@ -13,6 +13,7 @@
   "phoneToWatch": {
     "workoutStart": {"type": "workout", "action": "start"},
     "workoutStop": {"type": "workout", "action": "stop"},
+    "switchedOff": {"type": "switchedOff"},
     "contextIdle": {
       "status": "idle",
       "distance": "",

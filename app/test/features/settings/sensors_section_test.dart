@@ -199,6 +199,28 @@ void main() {
     expect(watch.sent, isEmpty);
   });
 
+  testWidgets('switching the watch off is written down as a choice, so the '
+      'watch app being there does not put it back on', (tester) async {
+    final watch = FakeWatchGateway();
+    addTearDown(watch.dispose);
+    final container = await _pump(
+      tester,
+      gateway: FakeHealthGateway(),
+      watch: watch,
+      notifications: FakeNotificationPermission(granted: true),
+    );
+    await tester.tap(find.text(watchTitle));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(watchTitle));
+    await tester.pumpAndSettle();
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('sensors.watch'), isFalse);
+    container.read(sensorSettingsProvider.notifier).adoptWatchApp();
+    expect(container.read(sensorSettingsProvider).watch, isFalse);
+    expect(container.read(sensorSettingsProvider).watchChosen, isTrue);
+  });
+
   testWidgets('resting the sensor at pauses is offered under the watch, and '
       'only while the watch is on', (tester) async {
     final watch = FakeWatchGateway();

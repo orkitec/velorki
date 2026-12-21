@@ -129,6 +129,21 @@ void main() {
       expect(calls.single.method, 'launchWorkout');
     });
 
+    test('whether the watch has the app', () async {
+      final calls = _mockNative({'isWatchAppInstalled': true});
+      expect(await gateway.isAppInstalled(), isTrue);
+      expect(calls.single.method, 'isWatchAppInstalled');
+    });
+
+    test('a watch without the app, and a native side that fails or is not '
+        'there', () async {
+      expect(await gateway.isAppInstalled(), isFalse, reason: 'no handler');
+      _mockNative({'isWatchAppInstalled': false});
+      expect(await gateway.isAppInstalled(), isFalse);
+      _mockNative({'isWatchAppInstalled': PlatformException(code: 'no_watch')});
+      expect(await gateway.isAppInstalled(), isFalse);
+    });
+
     test('a watch that would not start one', () async {
       _mockNative({'launchWorkout': false});
       expect(await gateway.launchWorkout(), isFalse);
@@ -183,6 +198,12 @@ void main() {
       when(() => watch.updateApplicationContext(any()))
           .thenAnswer((_) async {});
       when(() => watch.sendMessage(any())).thenAnswer((_) async {});
+    });
+
+    test('never says the watch has the app, and asks nobody', () async {
+      final calls = _mockNative({'isWatchAppInstalled': true});
+      expect(await android.isAppInstalled(), isFalse);
+      expect(calls, isEmpty);
     });
 
     test('the context goes out as a data item and again as a message, the '

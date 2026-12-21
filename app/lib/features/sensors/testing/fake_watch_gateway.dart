@@ -15,6 +15,7 @@ class FakeWatchGateway implements WatchGateway {
     this.supported = true,
     this.paired = true,
     this.reachable = true,
+    this.appInstalled = false,
   });
 
   /// What [isSupported] answers.
@@ -25,6 +26,13 @@ class FakeWatchGateway implements WatchGateway {
 
   /// What [isReachable] answers.
   bool reachable;
+
+  /// What [isAppInstalled] answers. Not installed by default, so a test
+  /// whose switch is off stays off.
+  bool appInstalled;
+
+  @override
+  Future<bool> isAppInstalled() async => appInstalled;
 
   /// Every message the phone sent, in order.
   final List<Map<String, Object?>> sent = <Map<String, Object?>>[];

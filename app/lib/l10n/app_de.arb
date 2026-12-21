@@ -308,6 +308,7 @@
   "recordingLocationDenied": "Velorki braucht Standortzugriff, um eine Fahrt aufzuzeichnen.",
   "recordingLocationServiceOff": "Standort des Geräts einschalten, um eine Fahrt aufzuzeichnen.",
   "recordingNotificationDenied": "Ohne Benachrichtigungsberechtigung stoppt Android die Aufzeichnung, sobald du die App verlässt.",
+  "recordingWatchOff": "Deine Uhr ist in Velorki ausgeschaltet und liefert für diese Fahrt keinen Puls.",
   "recordingOpenSettings": "Einstellungen",
   "recordingBatteryTitle": "Im Hintergrund weiter aufzeichnen",
   "recordingBatteryBody": "Android kann die Aufzeichnung stoppen, während das Handy schläft. Wähl in den Akku-Einstellungen, die sich öffnen, Velorki und erlaube uneingeschränkte Akkunutzung (auf manchen Handys: nicht optimiert), dann bleibt der Track vollständig. Die Frage kommt nur einmal.",

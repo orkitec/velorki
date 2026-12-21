@@ -16,5 +16,6 @@
     <string name="problem_would_not_start">Die Uhr konnte kein Training starten: %1$s</string>
     <string name="problem_stopped">Das Training wurde beendet: %1$s</string>
     <string name="problem_phone_silent">Das Handy antwortet nicht. Öffne Velorki auf dem Handy und versuch es noch einmal.</string>
+    <string name="problem_switched_off">Die Uhr ist in Velorki auf dem Handy ausgeschaltet. Schalte sie dort unter Optionen → Sensoren ein.</string>
     <string name="notification_channel">Fahrt</string>
 </resources>

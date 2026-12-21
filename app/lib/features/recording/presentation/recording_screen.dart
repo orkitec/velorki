@@ -23,6 +23,7 @@ import '../../map/presentation/visible_map_padding.dart';
 import '../../search/domain/search_result.dart';
 import '../../search/presentation/place_card.dart';
 import '../../sensors/application/sensors_seen.dart';
+import '../../sensors/application/watch_ride_bridge.dart';
 import 'ride_profile_view.dart';
 import 'ride_cue_sheet.dart';
 import '../../map/data/heading_smoother.dart';
@@ -238,6 +239,11 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
   void initState() {
     super.initState();
     _active = ref.read(activeTabProvider) == recordingRoute;
+    // A ride that was already running when the app came up raised the hint
+    // before this screen could listen for it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(watchOffHintProvider)) _showWatchOffHint();
+    });
     _map = ref.read(sharedMapControllerProvider);
     _stops = MapStopsController(
       find: ref.read(mapStopsFinderProvider),
@@ -291,6 +297,25 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
   /// Closes the stops' not-downloaded chip for the area it speaks of, with
   /// every other not-downloaded chip over it; it comes back over another
   /// area that is not downloaded.
+  /// Says, once, that the watch is switched off, with the way to the switch:
+  /// a rider whose watch has Velorki's app and whose ride has just started
+  /// without it. The bridge decides when; this only shows it.
+  void _showWatchOffHint() {
+    ref.read(watchOffHintProvider.notifier).dismiss();
+    final l10n = AppLocalizations.of(context);
+    final router = GoRouter.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.recordingWatchOff),
+        persist: false,
+        action: SnackBarAction(
+          label: l10n.settingsSensors,
+          onPressed: () => router.go(settingsSensorsRoute),
+        ),
+      ),
+    );
+  }
+
   void _closeStopsHint() {
     final area = _stops.missingArea;
     if (area == null) return;
@@ -1933,6 +1958,9 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
     // The tab on screen: the banner over the map slides in when it is this
     // one, the ride goes on the map, and the map's control column and the
     // sheet pick up where the last tab left them.
+    ref.listen(watchOffHintProvider, (previous, next) {
+      if (next) _showWatchOffHint();
+    });
     _active = active;
     ref.listen(activeTabProvider, (previous, next) {
       if (next == recordingRoute && previous != recordingRoute) {

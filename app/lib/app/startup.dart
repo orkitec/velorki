@@ -99,7 +99,9 @@ Future<void> startVelorki({List<Override> overrides = const []}) async {
   container.read(sensorSourcesProvider);
 
   // The other half of the same rule for the watch: with the Apple Watch
-  // switch off this registers nothing, sends nothing and wakes no watch.
+  // switch off this registers nothing and wakes no watch, and tells a watch
+  // that calls anyway that the switch is off. The switch is on by itself
+  // where the watch has Velorki's app and the rider has not chosen.
   container.read(watchRideBridgeProvider);
   // A ride started from the wrist brings the Record tab up: the phone comes
   // out of the pocket showing the ride, not the planner it was left on.

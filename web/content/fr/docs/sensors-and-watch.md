@@ -68,12 +68,12 @@ L'app de la montre est un écran et un capteur, jamais un second enregistreur. L
 
 ### Installer l'app de la montre
 
-L'app Velorki de la montre est livrée dans l'app de l'iPhone. Elle arrive toute seule sur la montre si celle-ci installe automatiquement les apps compagnons ; sinon, ouvrez l'app **Watch** sur l'iPhone et installez Velorki depuis la liste des apps disponibles. Activez ensuite **Apple Watch** dans **Réglages → Capteurs** ; cela demande aussi, une fois, l'autorisation d'envoyer des notifications, pour celle décrite sous les boutons. La première fois qu'une séance démarre sur la montre, celle-ci demande l'autorisation de lire votre fréquence cardiaque. Cette demande vient de la montre, pas du téléphone.
+L'app Velorki de la montre est livrée dans l'app de l'iPhone. Elle arrive toute seule sur la montre si celle-ci installe automatiquement les apps compagnons ; sinon, ouvrez l'app **Watch** sur l'iPhone et installez Velorki depuis la liste des apps disponibles. Une fois l'app de la montre installée, **Apple Watch** dans **Réglages → Capteurs** est activé de lui-même jusqu'à ce que vous le désactiviez. Tant qu'il est désactivé, l'onglet **Rouler** le signale une fois au départ d'une sortie, et la montre le signale quand vous utilisez son app. L'activer à la main demande aussi, une fois, l'autorisation d'envoyer des notifications, pour celle décrite sous les boutons. La première fois qu'une séance démarre sur la montre, celle-ci demande l'autorisation de lire votre fréquence cardiaque. Cette demande vient de la montre, pas du téléphone.
 
 ### Ce qu'affiche la montre
 
 - Votre **fréquence cardiaque** en grands chiffres, avec le cœur qui bat pendant la mesure ; deux tirets quand rien n'est mesuré, et la dernière valeur estompée quand la sortie est en pause. Le cœur et les boutons prennent la couleur d'accent que vous avez choisie dans l'app.
-- Une ligne orange quand quelque chose ne va pas : accès à Santé refusé, séance que la montre n'a pas voulu lancer, ou téléphone qui n'a pas répondu.
+- Une ligne orange quand quelque chose ne va pas : accès à Santé refusé, séance que la montre n'a pas voulu lancer, téléphone qui n'a pas répondu, ou téléphone sur lequel **Apple Watch** est désactivé.
 - Pendant une sortie, sa distance, le chronomètre écoulé et la vitesse, et **En pause** quand elle est en pause. Le téléphone met tout en forme : c'est donc dans vos unités et votre langue.
 - Le prochain virage avec son icône, son nom et la distance qui reste, comme sur l'écran verrouillé, en orange quand vous êtes hors itinéraire ; une fois qu'un chemin de retour ou un nouvel itinéraire est calculé, ses virages.
 - Une tape au poignet quand une indication de virage est due, et une quand vous quittez l'itinéraire. Une montre qui a dormi pendant trois virages tape une fois, pas trois.

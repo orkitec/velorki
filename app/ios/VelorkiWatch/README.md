@@ -16,9 +16,12 @@ The watch is a display and a sensor, never a second recorder. The phone's
 recorder does the work, writes the track and saves the ride; this app sends
 readings and commands and draws what the phone reports back.
 
-Nothing here runs until the rider switches "Apple Watch" on in the phone's
-Settings → Sensors. The one prompt the watch itself raises is HealthKit's, the
-first time a workout is started from this app.
+Nothing here reaches the phone's recorder while "Apple Watch" is off in the
+phone's Settings → Sensors. The switch is on by itself for a rider who has
+this app on the watch and has never moved it; a phone whose switch is off
+answers a command or a heart rate with `switchedOff`, and this app then ends
+its workout and says where the switch is. The one prompt the watch itself
+raises is HealthKit's, the first time a workout is started from this app.
 
 ## Battery
 
@@ -77,6 +80,7 @@ Phone → watch, `sendMessage`:
 
 ```
 {"type": "workout", "action": "start"|"stop"}
+{"type": "switchedOff"}
 ```
 
 The phone asks for the workout when a ride starts and the watch app is

@@ -68,12 +68,12 @@ Die App auf der Uhr ist Anzeige und Sensor, nie ein zweites Aufzeichnungsgerät.
 
 ### Die App auf die Uhr bekommen
 
-Velorkis Uhren-App steckt in der iPhone-App. Sie landet von selbst auf der Uhr, wenn diese Begleit-Apps automatisch installiert; sonst öffne die App **Watch** auf dem iPhone und installiere Velorki aus der Liste der verfügbaren Apps. Schalte danach **Apple Watch** unter **Optionen → Sensoren** ein; das fragt einmal auch, ob Velorki Mitteilungen zeigen darf, für die unter den Knöpfen beschriebene. Beim ersten Training fragt die Uhr um Erlaubnis, deinen Puls zu lesen. Diese Abfrage kommt von der Uhr, nicht vom Handy.
+Velorkis Uhren-App steckt in der iPhone-App. Sie landet von selbst auf der Uhr, wenn diese Begleit-Apps automatisch installiert; sonst öffne die App **Watch** auf dem iPhone und installiere Velorki aus der Liste der verfügbaren Apps. Ist die Uhren-App installiert, ist **Apple Watch** unter **Optionen → Sensoren** von selbst an, bis du es ausschaltest. Solange es aus ist, sagt der Tab **Aufzeichnen** das einmal beim Start einer Fahrt, und die Uhr sagt es, wenn du ihre App benutzt. Schaltest du es von Hand ein, fragt das einmal auch, ob Velorki Mitteilungen zeigen darf, für die unter den Knöpfen beschriebene. Beim ersten Training fragt die Uhr um Erlaubnis, deinen Puls zu lesen. Diese Abfrage kommt von der Uhr, nicht vom Handy.
 
 ### Was die Uhr zeigt
 
 - Deinen **Puls** in großen Ziffern, mit schlagendem Herz, solange die Uhr misst; zwei Striche, solange nichts gemessen wird, und den letzten Wert abgedunkelt, solange die Fahrt pausiert ist. Herz und Knöpfe tragen die Akzentfarbe, die du in der App gewählt hast.
-- Eine Zeile in Orange, wenn etwas nicht stimmt: Health-Zugriff abgelehnt, ein Training, das die Uhr nicht starten wollte, oder ein Handy, das nicht geantwortet hat.
+- Eine Zeile in Orange, wenn etwas nicht stimmt: Health-Zugriff abgelehnt, ein Training, das die Uhr nicht starten wollte, ein Handy, das nicht geantwortet hat, oder ein Handy, auf dem **Apple Watch** ausgeschaltet ist.
 - Während einer Fahrt ihre Distanz, die laufende Uhr und das Tempo, und **Pausiert**, wenn pausiert ist. Formatiert wird alles vom Handy, es steht also in deinen Einheiten und deiner Sprache da.
 - Die nächste Abbiegung mit Symbol, Namen und Entfernung, so wie auf dem Sperrbildschirm, in Orange, solange du von der Route ab bist; sobald ein Weg zurück oder eine neue Route berechnet ist, deren Abbiegungen.
 - Ein Tippen aufs Handgelenk, wenn ein Abbiegehinweis fällig ist, und eines, wenn du die Route verlässt. Eine Uhr, die drei Abbiegungen verschlafen hat, tippt einmal statt dreimal.

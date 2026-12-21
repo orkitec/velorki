@@ -68,12 +68,12 @@ L'app per l'orologio è un display e un sensore, mai un secondo registratore. Il
 
 ### Avere l'app sull'orologio
 
-L'app Velorki per l'orologio è inclusa nell'app per iPhone. Arriva sull'orologio da sola se il tuo orologio installa automaticamente le app complementari; altrimenti apri l'app **Watch** sull'iPhone e installa Velorki dall'elenco delle app disponibili. Poi attiva **Apple Watch** in **Opzioni → Sensori**; questo chiede anche, una volta, di poter inviare notifiche, per quella descritta sotto i pulsanti. La prima volta che un allenamento parte sull'orologio, l'orologio chiede il permesso di leggere la tua frequenza cardiaca. Quella richiesta viene dall'orologio, non dal telefono.
+L'app Velorki per l'orologio è inclusa nell'app per iPhone. Arriva sull'orologio da sola se il tuo orologio installa automaticamente le app complementari; altrimenti apri l'app **Watch** sull'iPhone e installa Velorki dall'elenco delle app disponibili. Con l'app per l'orologio installata, **Apple Watch** in **Opzioni → Sensori** è attivo da solo finché non lo disattivi. Finché è disattivato, la tab **Registra** lo dice una volta all'inizio di un giro, e l'orologio lo dice quando usi la sua app. Attivarlo a mano chiede anche, una volta, di poter inviare notifiche, per quella descritta sotto i pulsanti. La prima volta che un allenamento parte sull'orologio, l'orologio chiede il permesso di leggere la tua frequenza cardiaca. Quella richiesta viene dall'orologio, non dal telefono.
 
 ### Cosa mostra l'orologio
 
 - La tua **frequenza cardiaca** in cifre grandi, con il cuore che batte mentre l'orologio misura; due trattini quando nulla sta misurando, e l'ultimo valore attenuato mentre il giro è in pausa. Il cuore e i pulsanti prendono il colore d'accento che hai scelto nell'app.
-- Una riga in arancione quando qualcosa non va: accesso a Salute rifiutato, un allenamento che l'orologio non ha voluto avviare, o un telefono che non ha risposto.
+- Una riga in arancione quando qualcosa non va: accesso a Salute rifiutato, un allenamento che l'orologio non ha voluto avviare, un telefono che non ha risposto, o un telefono su cui **Apple Watch** è disattivato.
 - Mentre un giro è in corso, la sua distanza, il cronometro e la velocità, e **In pausa** quando è in pausa. Li formatta tutti il telefono, quindi sono nelle tue unità e nella tua lingua.
 - La prossima svolta con la sua icona, il nome e la distanza, come sulla schermata di blocco, in arancione mentre sei fuori percorso; una volta calcolata una via di ritorno o un nuovo percorso, le sue svolte.
 - Un tocco al polso quando è il momento di un'indicazione di svolta, e uno quando lasci il percorso. Un orologio che ha dormito per tre svolte tocca una volta sola invece di tre.
