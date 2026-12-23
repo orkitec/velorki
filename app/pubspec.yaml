@@ -67,7 +67,7 @@ dependencies:
   watch_connectivity: ^0.2.11
   # Google sync: sign-in, and Drive v3 over http (the app data folder).
   google_sign_in: ^7.2.0
-  # The platform plugins pinned to releases at least two weeks old.
+  # The platform plugins pinned to releases at least a week old.
   google_sign_in_android: 7.2.20
   google_sign_in_ios: 6.4.1
   # The web implementation, imported for its sign-in button (web_only.dart).
@@ -77,7 +77,7 @@ dependencies:
   http: ^1.6.0
   # The system's rating dialog (StoreKit, Play In-App Review), the Play
   # in-app update API, and the App Store version lookup; pinned to releases
-  # at least two weeks old.
+  # at least a week old.
   in_app_review: 2.0.12
   in_app_update: 5.0.0
   upgrader: 14.0.0
