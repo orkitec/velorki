@@ -4,7 +4,7 @@ description: "What Velorki does with your data: no account, routes and rides sta
 draft: false
 ---
 
-Effective date: 23 October 2026.
+Effective date: 24 December 2026.
 
 Velorki is a bike route planning and ride recording app made by Orkitec, for
 iPhone, iPad and Android, and a web planner at app.velorki.com. This page
@@ -26,8 +26,8 @@ provider details are on the [imprint](./imprint) page.
   downloaded, search when you ask for it, and, if you use them, the AI
   assistant, the Strava and RideWithGPS connections (free), and share links. Each is
   described below.
-- This **website** has no analytics, no advertising and no tracking, so the
-  short notice at the bottom of it asks nothing of you.
+- This **website** has no analytics service, no advertising and no tracking, so
+  the short notice at the bottom of it asks nothing of you.
 - The **web planner** at app.velorki.com works the same way: no account, no
   analytics, your library kept in your browser.
 - We do not sell your data, and we do not use it for advertising or profiling.
@@ -387,22 +387,27 @@ and they never contain an access token, a request body or a subscriber id.
 
 ## This website
 
-velorki.com is a plain website: no account, no advertising, no analytics, no
-tracking. Nothing you do here is measured, so the notice you may have seen at
-the bottom of the page is exactly that, a notice: there is no consent to give or
-to refuse, because nothing is stored on your device until you ask for it. The
-🍪 Cookies entry in the footer brings it back.
+velorki.com is a plain website: no account, no advertising, no analytics
+service, no tracking. The notice you may have seen at the bottom of the page is
+exactly that, a notice: there is no consent to give or to refuse, because
+nothing is stored on your device until you ask for it. The 🍪 Cookies entry in
+the footer brings it back.
 
-- **Server logs.** Every request is logged as described under Server logs
-  above: time, path, status, size, your IP address and your browser's user
-  agent, kept 14 days.
+- **Server logs.** Every request is logged as described under Server logs above:
+  time, path, status, size, your IP address, your browser's user agent and, if
+  your browser sends it, the page whose link brought you here, kept 14 days.
+  From these logs we count how many visits other websites send us. The count
+  holds only the day, the name of the other website and a number, nothing about
+  you.
 - **Error reports.** If a page of this site fails in your browser, it sends
   the error, the page address and your browser's user agent to our server,
   only so we can fix the bug.
 - **Cloudflare.** The site is served through Cloudflare, which terminates the
   connection, filters attacks and passes the request on to our server. It
-  therefore processes your IP address and the request itself. Cloudflare is in
-  the United States; the transfer rests on the EU Standard Contractual Clauses.
+  therefore processes your IP address and the request itself. It also shows us
+  how many visits the site gets per day, page and country, as totals that do not
+  tell us who visited. Cloudflare is in the United States; the transfer rests on
+  the EU Standard Contractual Clauses.
 - **A language cookie.** Picking a language in the header sets a cookie called
   `NEXT_LOCALE` (the language code you chose, such as `en`, one year). It exists so the site opens
   in the language you chose. Nothing else is stored in it, and it is only set
@@ -498,7 +503,7 @@ For readers in the EU and the UK, the legal bases under Article 6 (1) GDPR are:
 
 | What | Basis |
 |---|---|
-| Serving the website and the share pages, keeping the servers up, finding faults, rate limits, defending against attacks | (f) legitimate interest in running a service that works and is not abused |
+| Serving the website and the share pages, keeping the servers up, finding faults, rate limits, defending against attacks, counting visits and which websites they come from | (f) legitimate interest in running a service that works and is not abused |
 | Online routing and online search, when you ask for them | (b) performance of the service you requested, and (f) for the coordinates strictly needed to answer |
 | Velorki Plus: checking with RevenueCat that a subscription is active | (b) performance of the contract |
 | Velorki Plus: the finer weather along the route and the rain radar | (b) performance of the contract |

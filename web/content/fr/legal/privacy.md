@@ -7,7 +7,7 @@ draft: false
 > **Note sur la traduction.** Ceci est une traduction de la version anglaise.
 > En cas de divergence, la version anglaise prévaut.
 
-Date d'entrée en vigueur : 23 octobre 2026.
+Date d'entrée en vigueur : 24 décembre 2026.
 
 Velorki est une application de planification d'itinéraires vélo et
 d'enregistrement de sorties, développée par Orkitec, pour iPhone, iPad et
@@ -33,8 +33,8 @@ de l'éditeur figurent dans les [mentions légales](./imprint).
   dehors des zones que vous avez téléchargées, la recherche lorsque vous la
   demandez et, si vous les utilisez, l'assistant IA, les connexions à Strava et
   à RideWithGPS (gratuites), et les liens de partage. Chacun est décrit ci-dessous.
-- Ce **site web** n'a ni outil d'analyse d'audience, ni publicité, ni pistage :
-  le court avis affiché en bas de page ne vous demande donc rien.
+- Ce **site web** n'a ni service d'analyse d'audience, ni publicité, ni pistage
+  : le court avis affiché en bas de page ne vous demande donc rien.
 - Le **planificateur web** sur app.velorki.com fonctionne de la même façon :
   aucun compte, aucun outil d'analyse d'audience, votre bibliothèque conservée
   dans votre navigateur.
@@ -455,24 +455,30 @@ requête ni d'identifiant d'abonné.
 
 ## Ce site web
 
-velorki.com est un site web simple : aucun compte, aucune publicité, aucun outil
-d'analyse d'audience, aucun pistage. Rien de ce que vous faites ici n'est
-mesuré : l'avis que vous avez peut-être vu en bas de la page n'est donc
-exactement que cela, un avis ; il n'y a aucun consentement à donner ou à
-refuser, car rien n'est stocké sur votre appareil tant que vous ne le demandez
-pas. L'entrée 🍪 Cookies du pied de page le fait réapparaître.
+velorki.com est un site web simple : aucun compte, aucune publicité, aucun
+service d'analyse d'audience, aucun pistage. L'avis que vous avez peut-être vu
+en bas de la page n'est exactement que cela, un avis ; il n'y a aucun
+consentement à donner ou à refuser, car rien n'est stocké sur votre appareil
+tant que vous ne le demandez pas. L'entrée 🍪 Cookies du pied de page le fait
+réapparaître.
 
 - **Journaux des serveurs.** Chaque requête est journalisée comme décrit
-  ci-dessus sous Journaux des serveurs : heure, chemin, statut, taille, votre
-  adresse IP et l'agent utilisateur de votre navigateur, conservés 14 jours.
+  ci-dessus sous Journaux des serveurs : heure, chemin, statut, taille, votre
+  adresse IP, l'agent utilisateur de votre navigateur et, si votre navigateur la
+  transmet, la page dont le lien vous a amené ici, conservés 14 jours. À partir
+  de ces journaux, nous comptons combien de visites d'autres sites nous
+  envoient. Ce décompte ne contient que le jour, le nom de l'autre site et un
+  nombre, rien sur vous.
 - **Rapports d'erreur.** Si une page de ce site échoue dans votre navigateur,
   elle envoie l'erreur, l'adresse de la page et l'agent utilisateur de votre
   navigateur à notre serveur, uniquement pour que nous puissions corriger le
   bogue.
 - **Cloudflare.** Le site est servi via Cloudflare, qui termine la connexion,
   filtre les attaques et transmet la requête à notre serveur. Cloudflare traite
-  donc votre adresse IP et la requête elle-même. Cloudflare est établi aux
-  États-Unis ; le transfert repose sur les clauses contractuelles types de l'UE.
+  donc votre adresse IP et la requête elle-même. Cloudflare nous indique aussi
+  le nombre de visites du site par jour, par page et par pays, sous forme de
+  totaux qui ne nous disent pas qui est venu. Cloudflare est établi aux
+  États-Unis ; le transfert repose sur les clauses contractuelles types de l'UE.
 - **Un cookie de langue.** Choisir une langue dans l'en-tête dépose un cookie
   appelé `NEXT_LOCALE` (le code de la langue choisie, par exemple `fr`, durée d'un an). Il sert à ce que
   le site s'ouvre dans la langue que vous avez choisie. Rien d'autre n'y est
@@ -581,7 +587,7 @@ sens de l'article 6, paragraphe 1, du RGPD sont les suivantes :
 
 | Quoi | Base juridique |
 |---|---|
-| Servir le site web et les pages de partage, maintenir les serveurs en fonctionnement, détecter les pannes, limiter le débit, se défendre contre les attaques | f) intérêt légitime à exploiter un service qui fonctionne et dont il n'est pas fait un usage abusif |
+| Servir le site web et les pages de partage, maintenir les serveurs en fonctionnement, détecter les pannes, limiter le débit, se défendre contre les attaques, compter les visites et les sites web dont elles proviennent | f) intérêt légitime à exploiter un service qui fonctionne et dont il n'est pas fait un usage abusif |
 | Routage en ligne et recherche en ligne, lorsque vous les demandez | b) exécution du service que vous avez demandé, et f) pour les coordonnées strictement nécessaires pour répondre |
 | Velorki Plus : vérification auprès de RevenueCat qu'un abonnement est actif | b) exécution du contrat |
 | Velorki Plus : la météo plus fine le long de l'itinéraire et le radar de pluie | b) exécution du contrat |
