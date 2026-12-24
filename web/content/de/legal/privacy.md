@@ -443,9 +443,9 @@ es verlangst. Der Eintrag 🍪 Cookies im Fußbereich holt ihn zurück.
   Server-Protokolle beschrieben: Zeitpunkt, Pfad, Status, Größe, deine
   IP-Adresse, die Kennung deines Browsers und, falls dein Browser sie
   mitschickt, die Seite, über deren Link du gekommen bist, 14 Tage lang. Aus
-  diesen Protokollen zählen wir, wie viele Besuche andere Websites uns schicken.
-  Die Zählung enthält nur den Tag, den Namen der anderen Website und eine Zahl,
-  nichts über dich.
+  diesen Protokollen zählen wir, wie viele Besuche andere Websites uns schicken
+  und auf welche unserer Seiten. Die Zählung enthält nur den Tag, den Namen der
+  anderen Website, die hier geöffnete Seite und eine Zahl, nichts über dich.
 - **Fehlerberichte.** Schlägt eine Seite dieser Website in deinem Browser fehl,
   schickt sie den Fehler, die Adresse der Seite und die Kennung deines Browsers
   an unseren Server, nur damit wir den Fehler beheben können.
@@ -453,8 +453,8 @@ es verlangst. Der Eintrag 🍪 Cookies im Fußbereich holt ihn zurück.
   Verbindung annimmt, Angriffe abfängt und die Anfrage an unseren Server
   weitergibt. Cloudflare verarbeitet dabei deine IP-Adresse und die Anfrage
   selbst. Cloudflare zeigt uns außerdem, wie viele Besuche die Website pro Tag,
-  Seite und Land hat, als Summen, aus denen nicht hervorgeht, wer da war.
-  Cloudflare sitzt in den USA; die Übermittlung stützt sich auf die
+  Seite, Land und Betriebssystem hat, als Summen, aus denen nicht hervorgeht,
+  wer da war. Cloudflare sitzt in den USA; die Übermittlung stützt sich auf die
   Standardvertragsklauseln der EU.
 - **Ein Sprach-Cookie.** Wählst du oben eine Sprache, wird ein Cookie
   `NEXT_LOCALE` gesetzt (der gewählte Sprachcode, etwa `de`, ein Jahr). Es sorgt dafür, dass die

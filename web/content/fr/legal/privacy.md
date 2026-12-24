@@ -468,8 +468,8 @@ réapparaître.
   adresse IP, l'agent utilisateur de votre navigateur et, si votre navigateur la
   transmet, la page dont le lien vous a amené ici, conservés 14 jours. À partir
   de ces journaux, nous comptons combien de visites d'autres sites nous
-  envoient. Ce décompte ne contient que le jour, le nom de l'autre site et un
-  nombre, rien sur vous.
+  envoient, et vers lesquelles de nos pages. Ce décompte ne contient que le
+  jour, le nom de l'autre site, la page ouverte ici et un nombre, rien sur vous.
 - **Rapports d'erreur.** Si une page de ce site échoue dans votre navigateur,
   elle envoie l'erreur, l'adresse de la page et l'agent utilisateur de votre
   navigateur à notre serveur, uniquement pour que nous puissions corriger le
@@ -477,9 +477,10 @@ réapparaître.
 - **Cloudflare.** Le site est servi via Cloudflare, qui termine la connexion,
   filtre les attaques et transmet la requête à notre serveur. Cloudflare traite
   donc votre adresse IP et la requête elle-même. Cloudflare nous indique aussi
-  le nombre de visites du site par jour, par page et par pays, sous forme de
-  totaux qui ne nous disent pas qui est venu. Cloudflare est établi aux
-  États-Unis ; le transfert repose sur les clauses contractuelles types de l'UE.
+  le nombre de visites du site par jour, par page, par pays et par système
+  d'exploitation, sous forme de totaux qui ne nous disent pas qui est venu.
+  Cloudflare est établi aux États-Unis ; le transfert repose sur les clauses
+  contractuelles types de l'UE.
 - **Un cookie de langue.** Choisir une langue dans l'en-tête dépose un cookie
   appelé `NEXT_LOCALE` (le code de la langue choisie, par exemple `fr`, durée d'un an). Il sert à ce que
   le site s'ouvre dans la langue que vous avez choisie. Rien d'autre n'y est
