@@ -436,17 +436,18 @@ lo richiedi. La voce 🍪 Cookie nel piè di pagina lo richiama.
   Log dei server: ora, indirizzo richiesto, stato, dimensione, il tuo indirizzo
   IP, lo user agent del tuo browser e, se il tuo browser la invia, la pagina il
   cui link ti ha portato qui, conservati 14 giorni. Da questi log contiamo
-  quante visite ci mandano gli altri siti. Il conteggio contiene solo il giorno,
-  il nome dell'altro sito e un numero, nulla su di te.
+  quante visite ci mandano gli altri siti e verso quali delle nostre pagine. Il
+  conteggio contiene solo il giorno, il nome dell'altro sito, la pagina aperta
+  qui e un numero, nulla su di te.
 - **Segnalazioni di errore.** Se una pagina di questo sito genera un errore nel
   tuo browser, invia l'errore, l'indirizzo della pagina e lo user agent del tuo
   browser al nostro server, solo perché possiamo correggere il bug.
 - **Cloudflare.** Il sito è servito tramite Cloudflare, che termina la
   connessione, filtra gli attacchi e passa la richiesta al nostro server. Tratta
   quindi il tuo indirizzo IP e la richiesta stessa. Ci mostra anche quante
-  visite riceve il sito per giorno, pagina e paese, come totali che non ci
-  dicono chi lo ha visitato. Cloudflare si trova negli Stati Uniti; il
-  trasferimento si fonda sulle clausole contrattuali tipo dell'UE.
+  visite riceve il sito per giorno, pagina, paese e sistema operativo, come
+  totali che non ci dicono chi lo ha visitato. Cloudflare si trova negli Stati
+  Uniti; il trasferimento si fonda sulle clausole contrattuali tipo dell'UE.
 - **Un cookie per la lingua.** Scegliere una lingua nell'intestazione imposta un
   cookie chiamato `NEXT_LOCALE` (il codice della lingua scelta, ad esempio `it`, un anno). Esiste perché il
   sito si apra nella lingua che hai scelto. Non vi è salvato nient'altro. Viene

@@ -437,17 +437,19 @@ Het item 🍪 Cookies in de footer brengt die terug.
   beschreven: tijdstip, pad, status, grootte, je IP-adres, de user agent van je
   browser en, als je browser die meestuurt, de pagina waarvan de link je hier
   bracht, 14 dagen bewaard. Uit deze logs tellen we hoeveel bezoeken andere
-  websites ons sturen. De telling bevat alleen de dag, de naam van de andere
-  website en een aantal, niets over jou.
+  websites ons sturen, en naar welke van onze pagina's. De telling bevat alleen
+  de dag, de naam van de andere website, de hier geopende pagina en een aantal,
+  niets over jou.
 - **Foutrapporten.** Als een pagina van deze site in je browser misgaat, stuurt
   die de fout, het adres van de pagina en de user agent van je browser naar
   onze server, alleen zodat we de bug kunnen oplossen.
 - **Cloudflare.** De site wordt geleverd via Cloudflare, dat de verbinding
   afhandelt, aanvallen filtert en het verzoek doorgeeft aan onze server.
   Cloudflare verwerkt daarom je IP-adres en het verzoek zelf. Cloudflare laat
-  ons ook zien hoeveel bezoeken de site per dag, pagina en land krijgt, als
-  totalen die ons niet vertellen wie er was. Cloudflare zit in de Verenigde
-  Staten; de doorgifte berust op de standaardcontractbepalingen van de EU.
+  ons ook zien hoeveel bezoeken de site per dag, pagina, land en
+  besturingssysteem krijgt, als totalen die ons niet vertellen wie er was.
+  Cloudflare zit in de Verenigde Staten; de doorgifte berust op de
+  standaardcontractbepalingen van de EU.
 - **Een taalcookie.** Een taal kiezen in de header zet een cookie met de naam
   `NEXT_LOCALE` (de code van de gekozen taal, bijvoorbeeld `nl`, één jaar). Die bestaat zodat de site
   opent in de taal die je hebt gekozen. Er staat verder niets in. Hij wordt

@@ -397,18 +397,18 @@ the footer brings it back.
 - **Server logs.** Every request is logged as described under Server logs above:
   time, path, status, size, your IP address, your browser's user agent and, if
   your browser sends it, the page whose link brought you here, kept 14 days.
-  From these logs we count how many visits other websites send us. The count
-  holds only the day, the name of the other website and a number, nothing about
-  you.
+  From these logs we count how many visits other websites send us, and to which
+  of our pages. The count holds only the day, the name of the other website, the
+  page opened here and a number, nothing about you.
 - **Error reports.** If a page of this site fails in your browser, it sends
   the error, the page address and your browser's user agent to our server,
   only so we can fix the bug.
 - **Cloudflare.** The site is served through Cloudflare, which terminates the
   connection, filters attacks and passes the request on to our server. It
   therefore processes your IP address and the request itself. It also shows us
-  how many visits the site gets per day, page and country, as totals that do not
-  tell us who visited. Cloudflare is in the United States; the transfer rests on
-  the EU Standard Contractual Clauses.
+  how many visits the site gets per day, page, country and operating system, as
+  totals that do not tell us who visited. Cloudflare is in the United States;
+  the transfer rests on the EU Standard Contractual Clauses.
 - **A language cookie.** Picking a language in the header sets a cookie called
   `NEXT_LOCALE` (the language code you chose, such as `en`, one year). It exists so the site opens
   in the language you chose. Nothing else is stored in it. It is set

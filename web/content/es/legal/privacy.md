@@ -442,18 +442,18 @@ Cookies del pie de página lo vuelve a mostrar.
   «Registros del servidor» más arriba: hora, dirección de la página solicitada,
   estado, tamaño, tu dirección IP, el agente de usuario de tu navegador y, si tu
   navegador la envía, la página cuyo enlace te trajo aquí, guardados 14 días. A
-  partir de estos registros contamos cuántas visitas nos envían otras webs. El
-  recuento solo contiene el día, el nombre de la otra web y un número, nada
-  sobre ti.
+  partir de estos registros contamos cuántas visitas nos envían otras webs y a
+  cuáles de nuestras páginas. El recuento solo contiene el día, el nombre de la
+  otra web, la página abierta aquí y un número, nada sobre ti.
 - **Informes de errores.** Si una página de esta web falla en tu navegador,
   envía el error, la dirección de la página y el agente de usuario de tu
   navegador a nuestro servidor, solo para que podamos corregir el fallo.
 - **Cloudflare.** La web se sirve a través de Cloudflare, que termina la
   conexión, filtra ataques y pasa la petición a nuestro servidor. Por tanto,
   trata tu dirección IP y la propia petición. También nos muestra cuántas
-  visitas recibe la web por día, página y país, como totales que no nos dicen
-  quién la visitó. Cloudflare está en Estados Unidos; la transferencia se basa
-  en las cláusulas contractuales tipo de la UE.
+  visitas recibe la web por día, página, país y sistema operativo, como totales
+  que no nos dicen quién la visitó. Cloudflare está en Estados Unidos; la
+  transferencia se basa en las cláusulas contractuales tipo de la UE.
 - **Una cookie de idioma.** Elegir un idioma en la cabecera establece una
   cookie llamada `NEXT_LOCALE` (con el código del idioma elegido, por ejemplo
   `es`, durante un año). Existe para que la web se abra en el idioma que
