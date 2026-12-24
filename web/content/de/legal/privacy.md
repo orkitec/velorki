@@ -32,7 +32,8 @@ DSGVO nicht. Die vollständigen Anbieterangaben stehen im
   heruntergeladenen Gebiete, die Suche, wenn du sie anforderst, und, falls du
   sie nutzt, der KI-Assistent, die Verbindungen zu Strava und RideWithGPS (kostenlos)
   und die Teilen-Links. Jedes davon ist unten beschrieben.
-- Diese **Website** hat keinen Analysedienst, keine Werbung und kein Tracking —
+- Diese **Website** zählt Besuche und von welchen Websites sie kommen, ohne
+  Cookies und ohne Profil von dir. Sie hat keine Werbung und kein Tracking —
   der kurze Hinweis unten auf der Seite verlangt deshalb nichts von dir.
 - Der **Web-Planer** unter app.velorki.com hält es genauso: kein Konto, keine
   Analyse, deine Bibliothek bleibt in deinem Browser.
@@ -433,7 +434,7 @@ Abonnenten-Kennung.
 ## Diese Website
 
 velorki.com ist eine einfache Website: kein Konto, keine Werbung, kein
-Analysedienst, kein Tracking. Der Hinweis, den du unten auf der Seite gesehen
+Tracking. Besuche werden gezählt wie unten beschrieben, ohne Cookies. Der Hinweis, den du unten auf der Seite gesehen
 haben magst, ist genau das, ein Hinweis: Es gibt keine Einwilligung zu erteilen
 und keine zu verweigern, denn auf deinem Gerät wird nichts gespeichert, bis du
 es verlangst. Der Eintrag 🍪 Cookies im Fußbereich holt ihn zurück.
@@ -457,8 +458,8 @@ es verlangst. Der Eintrag 🍪 Cookies im Fußbereich holt ihn zurück.
   Standardvertragsklauseln der EU.
 - **Ein Sprach-Cookie.** Wählst du oben eine Sprache, wird ein Cookie
   `NEXT_LOCALE` gesetzt (der gewählte Sprachcode, etwa `de`, ein Jahr). Es sorgt dafür, dass die
-  Website in der gewählten Sprache öffnet. Mehr steht nicht darin, und es wird
-  nur gesetzt, wenn du diese Wahl triffst — es ist für eine von dir
+  Website in der gewählten Sprache öffnet. Mehr steht nicht darin. Es wird
+  gesetzt, wenn du diese Wahl triffst — es ist für eine von dir
   angeforderte Funktion unbedingt erforderlich und braucht nach § 25 Abs. 2
   TDDDG keine Einwilligung.
 - **Die Darstellung.** Wählst du hell, dunkel oder eine Akzentfarbe, wird
@@ -557,7 +558,7 @@ Rechtsgrundlagen nach Art. 6 Abs. 1 DSGVO:
 
 | Wofür | Grundlage |
 |---|---|
-| Betrieb der Website und der Freigabe-Seiten, Verfügbarkeit der Server, Fehlersuche, Ratenbegrenzung, Abwehr von Angriffen, Zählung der Besuche und der Websites, von denen sie kommen | (f) berechtigtes Interesse an einem Dienst, der funktioniert und nicht missbraucht wird |
+| Betrieb der Website und der Freigabe-Seiten, Verfügbarkeit der Server, Fehlersuche, Ratenbegrenzung, Abwehr von Angriffen, Zählung der Besuche und der Websites, von denen sie kommen | (f) berechtigtes Interesse an einem Dienst, der funktioniert und nicht missbraucht wird, und daran zu wissen, wie Menschen die Website finden |
 | Online-Routing und Online-Suche, wenn du sie anforderst | (b) Erbringung der von dir angeforderten Leistung, und (f) für die Koordinaten, die zur Antwort nötig sind |
 | Velorki Plus: Prüfung bei RevenueCat, ob ein Abo aktiv ist | (b) Erfüllung des Vertrags |
 | Velorki Plus: das feinere Wetter entlang der Route und das Regenradar | (b) Erfüllung des Vertrags |

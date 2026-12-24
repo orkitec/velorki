@@ -30,7 +30,8 @@ nella pagina [note legali](./imprint).
   percorso fuori dalle aree che hai scaricato, la ricerca quando la richiedi e,
   se li usi, l'assistente IA, i collegamenti a Strava e RideWithGPS (gratuiti) e i link di
   condivisione. Ciascuno è descritto di seguito.
-- Questo **sito web** non ha servizi di analisi, pubblicità né tracciamento,
+- Questo **sito web** conta le visite e i siti da cui provengono, senza cookie
+  e senza un profilo di te. Non ha pubblicità né tracciamento,
   quindi il breve avviso in fondo alla pagina non ti chiede nulla.
 - Il **pianificatore web** su app.velorki.com funziona allo stesso modo: nessun
   account, nessuno strumento di analisi, la tua libreria conservata nel tuo
@@ -426,7 +427,7 @@ mai un token di accesso, il corpo di una richiesta o un ID di abbonato.
 ## Questo sito
 
 velorki.com è un sito web semplice: nessun account, nessuna pubblicità, nessun
-servizio di analisi, nessun tracciamento. L'avviso che potresti aver visto in
+tracciamento. Le visite vengono contate come descritto sotto, senza cookie. L'avviso che potresti aver visto in
 fondo alla pagina è esattamente questo, un avviso: non c'è alcun consenso da
 dare o da rifiutare, perché nulla viene salvato sul tuo dispositivo finché non
 lo richiedi. La voce 🍪 Cookie nel piè di pagina lo richiama.
@@ -448,8 +449,8 @@ lo richiedi. La voce 🍪 Cookie nel piè di pagina lo richiama.
   trasferimento si fonda sulle clausole contrattuali tipo dell'UE.
 - **Un cookie per la lingua.** Scegliere una lingua nell'intestazione imposta un
   cookie chiamato `NEXT_LOCALE` (il codice della lingua scelta, ad esempio `it`, un anno). Esiste perché il
-  sito si apra nella lingua che hai scelto. Non vi è salvato nient'altro, e viene
-  impostato solo quando fai quella scelta — è strettamente necessario per una
+  sito si apra nella lingua che hai scelto. Non vi è salvato nient'altro. Viene
+  impostato quando fai quella scelta — è strettamente necessario per una
   funzione che hai richiesto e non richiede consenso ai sensi del § 25, comma 2,
   della legge tedesca TDDDG.
 - **Una preferenza di tema.** Scegliere chiaro, scuro o un colore d'accento
@@ -548,7 +549,7 @@ par. 1, GDPR sono:
 
 | Cosa | Base |
 |---|---|
-| Erogazione del sito web e delle pagine condivise, mantenimento dei server, individuazione dei guasti, limiti di frequenza, difesa dagli attacchi, conteggio delle visite e dei siti da cui provengono | lett. f) legittimo interesse a gestire un servizio che funziona e non è oggetto di abusi |
+| Erogazione del sito web e delle pagine condivise, mantenimento dei server, individuazione dei guasti, limiti di frequenza, difesa dagli attacchi, conteggio delle visite e dei siti da cui provengono | lett. f) legittimo interesse a gestire un servizio che funziona e non è oggetto di abusi, e a sapere come viene trovato il sito |
 | Calcolo del percorso e ricerca online, quando li richiedi | lett. b) esecuzione del servizio che hai richiesto, e lett. f) per le coordinate strettamente necessarie a rispondere |
 | Velorki Plus: verifica presso RevenueCat che un abbonamento sia attivo | lett. b) esecuzione del contratto |
 | Velorki Plus: il meteo più preciso lungo il percorso e il radar pioggia | lett. b) esecuzione del contratto |
