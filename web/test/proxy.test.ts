@@ -525,7 +525,11 @@ describe('locale negotiation', () => {
       await withEnv({}, async () => {
         const res = await proxy(
           request(`${SITE}/en`, {
-            headers: { cookie: 'NEXT_LOCALE=de', 'accept-language': 'de-DE,de;q=0.9' },
+            headers: {
+              cookie: 'NEXT_LOCALE=de',
+              'accept-language': 'de-DE,de;q=0.9',
+              referer: `${SITE}/de`,
+            },
           }),
         );
         expect(res.status).toBe(307);
@@ -534,6 +538,37 @@ describe('locale negotiation', () => {
         expect(vary(res)).toContain('accept-language');
         expect(vary(res)).toContain('cookie');
         expect(res.headers.get('x-request-id')).toMatch(/^[0-9a-f-]{36}$/);
+      });
+    });
+  });
+
+  /** The privacy policy: the cookie "is only set when you make that choice". */
+  it('sets the language cookie only for a switch on the site itself', async () => {
+    const withCookie = (): NextResponse => {
+      const response = NextResponse.next();
+      response.cookies.set('NEXT_LOCALE', 'fr', { path: '/' });
+      return response;
+    };
+    const cases: [string, Record<string, string>, boolean][] = [
+      ['/fr', { referer: `${SITE}/de` }, true],
+      ['/fr/docs', { referer: `${SITE}/docs` }, true],
+      ['/fr', { 'sec-fetch-site': 'same-origin' }, true],
+      ['/fr', {}, false],
+      ['/fr', { 'sec-fetch-site': 'cross-site' }, false],
+      ['/fr', { referer: 'https://www.reddit.com/' }, false],
+      ['/fr', { referer: 'https://velorki.com.example/de' }, false],
+      ['/fr', { referer: 'nonsense' }, false],
+      ['/fr/docs', { referer: `${SITE}/fr` }, false],
+      ['/', { referer: `${SITE}/de` }, false],
+    ];
+    await withIntl(withCookie, async () => {
+      await withEnv({}, async () => {
+        for (const [path, headers, kept] of cases) {
+          const res = await proxy(request(`${SITE}${path}`, { headers }));
+          const label = `${path} ${JSON.stringify(headers)}`;
+          expect(res.headers.has('set-cookie'), label).toBe(kept);
+          expect(res.headers.has('x-middleware-set-cookie'), label).toBe(kept);
+        }
       });
     });
   });
