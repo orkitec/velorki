@@ -31,7 +31,8 @@ aanbieder staan op de pagina [colofon](./imprint).
   gebieden die je hebt gedownload, zoeken wanneer je daarom vraagt, en, als je
   ze gebruikt, de AI-assistent, de koppelingen met Strava en RideWithGPS (gratis) en
   deellinks. Elk daarvan wordt hieronder beschreven.
-- Deze **website** heeft geen analyticsdienst, geen advertenties en geen
+- Deze **website** telt bezoeken en de websites waar ze vandaan komen, zonder
+  cookies en zonder profiel van jou. Er zijn geen advertenties en er is geen
   tracking, dus de korte melding onderaan vraagt niets van je.
 - De **webplanner** op app.velorki.com werkt op dezelfde manier: geen account,
   geen analytics, je bibliotheek bewaard in je browser.
@@ -427,7 +428,7 @@ bevatten nooit een toegangstoken, de inhoud van een verzoek of een abonnee-id.
 ## Deze website
 
 velorki.com is een eenvoudige website: geen account, geen advertenties, geen
-analyticsdienst, geen tracking. De melding die je misschien onderaan de pagina
+tracking. Bezoeken worden geteld zoals hieronder beschreven, zonder cookies. De melding die je misschien onderaan de pagina
 hebt gezien, is precies dat, een melding: er is geen toestemming te geven of te
 weigeren, want er wordt niets op je apparaat opgeslagen totdat je daarom vraagt.
 Het item 🍪 Cookies in de footer brengt die terug.
@@ -449,8 +450,8 @@ Het item 🍪 Cookies in de footer brengt die terug.
   Staten; de doorgifte berust op de standaardcontractbepalingen van de EU.
 - **Een taalcookie.** Een taal kiezen in de header zet een cookie met de naam
   `NEXT_LOCALE` (de code van de gekozen taal, bijvoorbeeld `nl`, één jaar). Die bestaat zodat de site
-  opent in de taal die je hebt gekozen. Er staat verder niets in, en hij wordt
-  alleen gezet wanneer je die keuze maakt — hij is strikt noodzakelijk voor een
+  opent in de taal die je hebt gekozen. Er staat verder niets in. Hij wordt
+  gezet wanneer je die keuze maakt — hij is strikt noodzakelijk voor een
   functie waar je om hebt gevraagd en heeft geen toestemming nodig op grond van
   § 25 lid 2 TDDDG.
 - **Een themavoorkeur.** Licht, donker of een accentkleur kiezen schrijft
@@ -548,7 +549,7 @@ lid 1 AVG:
 
 | Wat | Grondslag |
 |---|---|
-| De website en de deelpagina's leveren, de servers draaiende houden, fouten opsporen, verzoeklimieten, verdediging tegen aanvallen, het tellen van bezoeken en van de websites waar ze vandaan komen | (f) gerechtvaardigd belang bij het draaien van een dienst die werkt en niet wordt misbruikt |
+| De website en de deelpagina's leveren, de servers draaiende houden, fouten opsporen, verzoeklimieten, verdediging tegen aanvallen, het tellen van bezoeken en van de websites waar ze vandaan komen | (f) gerechtvaardigd belang bij het draaien van een dienst die werkt en niet wordt misbruikt, en bij het weten hoe mensen de website vinden |
 | Online routeplanning en online zoeken, wanneer je daarom vraagt | (b) uitvoering van de dienst waar je om hebt gevraagd, en (f) voor de coördinaten die strikt nodig zijn om te antwoorden |
 | Velorki Plus: bij RevenueCat controleren of een abonnement actief is | (b) uitvoering van de overeenkomst |
 | Velorki Plus: het fijnere weer langs de route en de regenradar | (b) uitvoering van de overeenkomst |

@@ -33,7 +33,8 @@ de l'éditeur figurent dans les [mentions légales](./imprint).
   dehors des zones que vous avez téléchargées, la recherche lorsque vous la
   demandez et, si vous les utilisez, l'assistant IA, les connexions à Strava et
   à RideWithGPS (gratuites), et les liens de partage. Chacun est décrit ci-dessous.
-- Ce **site web** n'a ni service d'analyse d'audience, ni publicité, ni pistage
+- Ce **site web** compte les visites et les sites web dont elles proviennent,
+  sans cookies et sans profil de vous. Il n'a ni publicité ni pistage
   : le court avis affiché en bas de page ne vous demande donc rien.
 - Le **planificateur web** sur app.velorki.com fonctionne de la même façon :
   aucun compte, aucun outil d'analyse d'audience, votre bibliothèque conservée
@@ -456,7 +457,7 @@ requête ni d'identifiant d'abonné.
 ## Ce site web
 
 velorki.com est un site web simple : aucun compte, aucune publicité, aucun
-service d'analyse d'audience, aucun pistage. L'avis que vous avez peut-être vu
+pistage. Les visites sont comptées comme décrit ci-dessous, sans cookies. L'avis que vous avez peut-être vu
 en bas de la page n'est exactement que cela, un avis ; il n'y a aucun
 consentement à donner ou à refuser, car rien n'est stocké sur votre appareil
 tant que vous ne le demandez pas. L'entrée 🍪 Cookies du pied de page le fait
@@ -482,7 +483,7 @@ réapparaître.
 - **Un cookie de langue.** Choisir une langue dans l'en-tête dépose un cookie
   appelé `NEXT_LOCALE` (le code de la langue choisie, par exemple `fr`, durée d'un an). Il sert à ce que
   le site s'ouvre dans la langue que vous avez choisie. Rien d'autre n'y est
-  stocké, et il n'est déposé que lorsque vous faites ce choix — il est
+  stocké. Il est déposé lorsque vous faites ce choix — il est
   strictement nécessaire à une fonction que vous avez demandée et ne requiert
   aucun consentement au titre de l'article 25, paragraphe 2, du TDDDG.
 - **Une préférence de thème.** Choisir le mode clair, le mode sombre ou une
@@ -587,7 +588,7 @@ sens de l'article 6, paragraphe 1, du RGPD sont les suivantes :
 
 | Quoi | Base juridique |
 |---|---|
-| Servir le site web et les pages de partage, maintenir les serveurs en fonctionnement, détecter les pannes, limiter le débit, se défendre contre les attaques, compter les visites et les sites web dont elles proviennent | f) intérêt légitime à exploiter un service qui fonctionne et dont il n'est pas fait un usage abusif |
+| Servir le site web et les pages de partage, maintenir les serveurs en fonctionnement, détecter les pannes, limiter le débit, se défendre contre les attaques, compter les visites et les sites web dont elles proviennent | f) intérêt légitime à exploiter un service qui fonctionne et dont il n'est pas fait un usage abusif, et à savoir comment le site est trouvé |
 | Routage en ligne et recherche en ligne, lorsque vous les demandez | b) exécution du service que vous avez demandé, et f) pour les coordonnées strictement nécessaires pour répondre |
 | Velorki Plus : vérification auprès de RevenueCat qu'un abonnement est actif | b) exécution du contrat |
 | Velorki Plus : la météo plus fine le long de l'itinéraire et le radar de pluie | b) exécution du contrat |

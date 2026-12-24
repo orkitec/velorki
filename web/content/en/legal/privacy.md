@@ -26,8 +26,9 @@ provider details are on the [imprint](./imprint) page.
   downloaded, search when you ask for it, and, if you use them, the AI
   assistant, the Strava and RideWithGPS connections (free), and share links. Each is
   described below.
-- This **website** has no analytics service, no advertising and no tracking, so
-  the short notice at the bottom of it asks nothing of you.
+- This **website** counts visits and which websites send them, without cookies
+  and without a profile of you. It has no advertising and no tracking, so the
+  short notice at the bottom of it asks nothing of you.
 - The **web planner** at app.velorki.com works the same way: no account, no
   analytics, your library kept in your browser.
 - We do not sell your data, and we do not use it for advertising or profiling.
@@ -387,8 +388,8 @@ and they never contain an access token, a request body or a subscriber id.
 
 ## This website
 
-velorki.com is a plain website: no account, no advertising, no analytics
-service, no tracking. The notice you may have seen at the bottom of the page is
+velorki.com is a plain website: no account, no advertising, no tracking.
+Visits are counted as described below, without cookies. The notice you may have seen at the bottom of the page is
 exactly that, a notice: there is no consent to give or to refuse, because
 nothing is stored on your device until you ask for it. The 🍪 Cookies entry in
 the footer brings it back.
@@ -410,7 +411,7 @@ the footer brings it back.
   the EU Standard Contractual Clauses.
 - **A language cookie.** Picking a language in the header sets a cookie called
   `NEXT_LOCALE` (the language code you chose, such as `en`, one year). It exists so the site opens
-  in the language you chose. Nothing else is stored in it, and it is only set
+  in the language you chose. Nothing else is stored in it. It is set
   when you make that choice — it is strictly necessary for a function you asked
   for and needs no consent under section 25 (2) TDDDG.
 - **A theme preference.** Choosing light, dark or an accent colour writes
@@ -503,7 +504,7 @@ For readers in the EU and the UK, the legal bases under Article 6 (1) GDPR are:
 
 | What | Basis |
 |---|---|
-| Serving the website and the share pages, keeping the servers up, finding faults, rate limits, defending against attacks, counting visits and which websites they come from | (f) legitimate interest in running a service that works and is not abused |
+| Serving the website and the share pages, keeping the servers up, finding faults, rate limits, defending against attacks, counting visits and which websites they come from | (f) legitimate interest in running a service that works and is not abused, and in knowing how people find the website |
 | Online routing and online search, when you ask for them | (b) performance of the service you requested, and (f) for the coordinates strictly needed to answer |
 | Velorki Plus: checking with RevenueCat that a subscription is active | (b) performance of the contract |
 | Velorki Plus: the finer weather along the route and the rain radar | (b) performance of the contract |

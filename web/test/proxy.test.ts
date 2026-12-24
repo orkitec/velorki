@@ -542,7 +542,7 @@ describe('locale negotiation', () => {
     });
   });
 
-  /** The privacy policy: the cookie "is only set when you make that choice". */
+  /** The privacy policy: the cookie "is set when you make that choice". */
   it('sets the language cookie only for a switch on the site itself', async () => {
     const withCookie = (): NextResponse => {
       const response = NextResponse.next();

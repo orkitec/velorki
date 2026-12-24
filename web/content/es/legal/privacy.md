@@ -30,7 +30,8 @@ están en la página del [aviso legal](./imprint).
   rutas fuera de las zonas que has descargado, la búsqueda cuando la pides y,
   si los usas, el asistente de IA, las conexiones con Strava y RideWithGPS
   (gratis) y los enlaces compartidos. Cada uno se describe más abajo.
-- Esta **web** no tiene servicio de analítica, ni publicidad, ni rastreo, así
+- Esta **web** cuenta las visitas y las webs de las que proceden, sin cookies y
+  sin un perfil tuyo. No tiene publicidad ni rastreo, así
   que el breve aviso que aparece al pie no te pide nada.
 - El **planificador web** en app.velorki.com funciona igual: sin cuenta, sin
   analítica, con tu biblioteca guardada en tu navegador.
@@ -431,8 +432,8 @@ suscriptor.
 
 ## Esta web
 
-velorki.com es una web sencilla: sin cuenta, sin publicidad, sin servicio de
-analítica, sin rastreo. El aviso que quizá hayas visto al pie de la página es
+velorki.com es una web sencilla: sin cuenta, sin publicidad, sin rastreo.
+Las visitas se cuentan como se describe más abajo, sin cookies. El aviso que quizá hayas visto al pie de la página es
 exactamente eso, un aviso: no hay ningún consentimiento que dar o rechazar,
 porque no se guarda nada en tu dispositivo hasta que tú lo pides. La entrada 🍪
 Cookies del pie de página lo vuelve a mostrar.
@@ -456,7 +457,7 @@ Cookies del pie de página lo vuelve a mostrar.
 - **Una cookie de idioma.** Elegir un idioma en la cabecera establece una
   cookie llamada `NEXT_LOCALE` (con el código del idioma elegido, por ejemplo
   `es`, durante un año). Existe para que la web se abra en el idioma que
-  elegiste. No guarda nada más, y solo se establece cuando haces esa elección:
+  elegiste. No guarda nada más. Se establece cuando haces esa elección:
   es estrictamente necesaria para una función que pediste y no requiere
   consentimiento según el artículo 25 (2) de la TDDDG alemana.
 - **Una preferencia de tema.** Elegir claro, oscuro o un color de acento
@@ -556,7 +557,7 @@ artículo 6 (1) del RGPD son:
 
 | Qué | Base |
 |---|---|
-| Servir la web y las páginas compartidas, mantener los servidores en marcha, encontrar fallos, límites de frecuencia, defensa frente a ataques, recuento de las visitas y de las webs de las que proceden | (f) interés legítimo en ofrecer un servicio que funcione y del que no se abuse |
+| Servir la web y las páginas compartidas, mantener los servidores en marcha, encontrar fallos, límites de frecuencia, defensa frente a ataques, recuento de las visitas y de las webs de las que proceden | (f) interés legítimo en ofrecer un servicio que funcione y del que no se abuse, y en saber cómo se llega a la web |
 | Cálculo de rutas en línea y búsqueda en línea, cuando los pides | (b) ejecución del servicio que solicitaste, y (f) para las coordenadas estrictamente necesarias para responder |
 | Velorki Plus: comprobar con RevenueCat que una suscripción está activa | (b) ejecución del contrato |
 | Velorki Plus: el tiempo más preciso a lo largo de la ruta y el radar de lluvia | (b) ejecución del contrato |
