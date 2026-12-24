@@ -7,7 +7,7 @@ draft: false
 > **Opmerking over de vertaling.** Dit is een vertaling van de Engelse versie.
 > Bij verschillen geldt de Engelse versie.
 
-Ingangsdatum: 23 oktober 2026.
+Ingangsdatum: 24 december 2026.
 
 Velorki is een app voor het plannen van fietsroutes en het opnemen van ritten,
 gemaakt door Orkitec, voor iPhone, iPad en Android, en een webplanner op
@@ -31,8 +31,8 @@ aanbieder staan op de pagina [colofon](./imprint).
   gebieden die je hebt gedownload, zoeken wanneer je daarom vraagt, en, als je
   ze gebruikt, de AI-assistent, de koppelingen met Strava en RideWithGPS (gratis) en
   deellinks. Elk daarvan wordt hieronder beschreven.
-- Deze **website** heeft geen analytics, geen advertenties en geen tracking,
-  dus de korte melding onderaan vraagt niets van je.
+- Deze **website** heeft geen analyticsdienst, geen advertenties en geen
+  tracking, dus de korte melding onderaan vraagt niets van je.
 - De **webplanner** op app.velorki.com werkt op dezelfde manier: geen account,
   geen analytics, je bibliotheek bewaard in je browser.
 - We verkopen je gegevens niet, en we gebruiken ze niet voor advertenties of
@@ -427,23 +427,26 @@ bevatten nooit een toegangstoken, de inhoud van een verzoek of een abonnee-id.
 ## Deze website
 
 velorki.com is een eenvoudige website: geen account, geen advertenties, geen
-analytics, geen tracking. Niets van wat je hier doet wordt gemeten, dus de
-melding die je misschien onderaan de pagina hebt gezien, is precies dat, een
-melding: er is geen toestemming te geven of te weigeren, want er wordt niets op
-je apparaat opgeslagen totdat je daarom vraagt. Het item 🍪 Cookies in de
-footer brengt die terug.
+analyticsdienst, geen tracking. De melding die je misschien onderaan de pagina
+hebt gezien, is precies dat, een melding: er is geen toestemming te geven of te
+weigeren, want er wordt niets op je apparaat opgeslagen totdat je daarom vraagt.
+Het item 🍪 Cookies in de footer brengt die terug.
 
 - **Serverlogs.** Elk verzoek wordt gelogd zoals hierboven onder Serverlogs
-  beschreven: tijdstip, pad, status, grootte, je IP-adres en de user agent van
-  je browser, 14 dagen bewaard.
+  beschreven: tijdstip, pad, status, grootte, je IP-adres, de user agent van je
+  browser en, als je browser die meestuurt, de pagina waarvan de link je hier
+  bracht, 14 dagen bewaard. Uit deze logs tellen we hoeveel bezoeken andere
+  websites ons sturen. De telling bevat alleen de dag, de naam van de andere
+  website en een aantal, niets over jou.
 - **Foutrapporten.** Als een pagina van deze site in je browser misgaat, stuurt
   die de fout, het adres van de pagina en de user agent van je browser naar
   onze server, alleen zodat we de bug kunnen oplossen.
 - **Cloudflare.** De site wordt geleverd via Cloudflare, dat de verbinding
   afhandelt, aanvallen filtert en het verzoek doorgeeft aan onze server.
-  Cloudflare verwerkt daarom je IP-adres en het verzoek zelf. Cloudflare zit in
-  de Verenigde Staten; de doorgifte berust op de standaardcontractbepalingen
-  van de EU.
+  Cloudflare verwerkt daarom je IP-adres en het verzoek zelf. Cloudflare laat
+  ons ook zien hoeveel bezoeken de site per dag, pagina en land krijgt, als
+  totalen die ons niet vertellen wie er was. Cloudflare zit in de Verenigde
+  Staten; de doorgifte berust op de standaardcontractbepalingen van de EU.
 - **Een taalcookie.** Een taal kiezen in de header zet een cookie met de naam
   `NEXT_LOCALE` (de code van de gekozen taal, bijvoorbeeld `nl`, één jaar). Die bestaat zodat de site
   opent in de taal die je hebt gekozen. Er staat verder niets in, en hij wordt
@@ -545,7 +548,7 @@ lid 1 AVG:
 
 | Wat | Grondslag |
 |---|---|
-| De website en de deelpagina's leveren, de servers draaiende houden, fouten opsporen, verzoeklimieten, verdediging tegen aanvallen | (f) gerechtvaardigd belang bij het draaien van een dienst die werkt en niet wordt misbruikt |
+| De website en de deelpagina's leveren, de servers draaiende houden, fouten opsporen, verzoeklimieten, verdediging tegen aanvallen, het tellen van bezoeken en van de websites waar ze vandaan komen | (f) gerechtvaardigd belang bij het draaien van een dienst die werkt en niet wordt misbruikt |
 | Online routeplanning en online zoeken, wanneer je daarom vraagt | (b) uitvoering van de dienst waar je om hebt gevraagd, en (f) voor de coördinaten die strikt nodig zijn om te antwoorden |
 | Velorki Plus: bij RevenueCat controleren of een abonnement actief is | (b) uitvoering van de overeenkomst |
 | Velorki Plus: het fijnere weer langs de route en de regenradar | (b) uitvoering van de overeenkomst |

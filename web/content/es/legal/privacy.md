@@ -7,7 +7,7 @@ draft: false
 > **Nota sobre la traducción.** Esta es una traducción de la versión en inglés.
 > En caso de discrepancia, prevalece la versión en inglés.
 
-Fecha de entrada en vigor: 23 de octubre de 2026.
+Fecha de entrada en vigor: 24 de diciembre de 2026.
 
 Velorki es una app para planificar rutas en bici y grabar salidas creada por
 Orkitec, para iPhone, iPad y Android, y un planificador web en app.velorki.com.
@@ -30,8 +30,8 @@ están en la página del [aviso legal](./imprint).
   rutas fuera de las zonas que has descargado, la búsqueda cuando la pides y,
   si los usas, el asistente de IA, las conexiones con Strava y RideWithGPS
   (gratis) y los enlaces compartidos. Cada uno se describe más abajo.
-- Esta **web** no tiene analítica, ni publicidad, ni rastreo, así que el breve
-  aviso que aparece al pie no te pide nada.
+- Esta **web** no tiene servicio de analítica, ni publicidad, ni rastreo, así
+  que el breve aviso que aparece al pie no te pide nada.
 - El **planificador web** en app.velorki.com funciona igual: sin cuenta, sin
   analítica, con tu biblioteca guardada en tu navegador.
 - No vendemos tus datos y no los usamos para publicidad ni para elaborar
@@ -431,25 +431,28 @@ suscriptor.
 
 ## Esta web
 
-velorki.com es una web sencilla: sin cuenta, sin publicidad, sin analítica,
-sin rastreo. Nada de lo que haces aquí se mide, así que el aviso que quizá
-hayas visto al pie de la página es exactamente eso, un aviso: no hay ningún
-consentimiento que dar o rechazar, porque no se guarda nada en tu dispositivo
-hasta que tú lo pides. La entrada 🍪 Cookies del pie de página lo vuelve a
-mostrar.
+velorki.com es una web sencilla: sin cuenta, sin publicidad, sin servicio de
+analítica, sin rastreo. El aviso que quizá hayas visto al pie de la página es
+exactamente eso, un aviso: no hay ningún consentimiento que dar o rechazar,
+porque no se guarda nada en tu dispositivo hasta que tú lo pides. La entrada 🍪
+Cookies del pie de página lo vuelve a mostrar.
 
 - **Registros del servidor.** Cada petición se registra como se describe en
   «Registros del servidor» más arriba: hora, dirección de la página solicitada,
-  estado, tamaño, tu dirección IP y el agente de usuario de tu navegador,
-  guardados 14 días.
+  estado, tamaño, tu dirección IP, el agente de usuario de tu navegador y, si tu
+  navegador la envía, la página cuyo enlace te trajo aquí, guardados 14 días. A
+  partir de estos registros contamos cuántas visitas nos envían otras webs. El
+  recuento solo contiene el día, el nombre de la otra web y un número, nada
+  sobre ti.
 - **Informes de errores.** Si una página de esta web falla en tu navegador,
   envía el error, la dirección de la página y el agente de usuario de tu
   navegador a nuestro servidor, solo para que podamos corregir el fallo.
 - **Cloudflare.** La web se sirve a través de Cloudflare, que termina la
   conexión, filtra ataques y pasa la petición a nuestro servidor. Por tanto,
-  trata tu dirección IP y la propia petición. Cloudflare está en Estados
-  Unidos; la transferencia se basa en las cláusulas contractuales tipo de la
-  UE.
+  trata tu dirección IP y la propia petición. También nos muestra cuántas
+  visitas recibe la web por día, página y país, como totales que no nos dicen
+  quién la visitó. Cloudflare está en Estados Unidos; la transferencia se basa
+  en las cláusulas contractuales tipo de la UE.
 - **Una cookie de idioma.** Elegir un idioma en la cabecera establece una
   cookie llamada `NEXT_LOCALE` (con el código del idioma elegido, por ejemplo
   `es`, durante un año). Existe para que la web se abra en el idioma que
@@ -553,7 +556,7 @@ artículo 6 (1) del RGPD son:
 
 | Qué | Base |
 |---|---|
-| Servir la web y las páginas compartidas, mantener los servidores en marcha, encontrar fallos, límites de frecuencia, defensa frente a ataques | (f) interés legítimo en ofrecer un servicio que funcione y del que no se abuse |
+| Servir la web y las páginas compartidas, mantener los servidores en marcha, encontrar fallos, límites de frecuencia, defensa frente a ataques, recuento de las visitas y de las webs de las que proceden | (f) interés legítimo en ofrecer un servicio que funcione y del que no se abuse |
 | Cálculo de rutas en línea y búsqueda en línea, cuando los pides | (b) ejecución del servicio que solicitaste, y (f) para las coordenadas estrictamente necesarias para responder |
 | Velorki Plus: comprobar con RevenueCat que una suscripción está activa | (b) ejecución del contrato |
 | Velorki Plus: el tiempo más preciso a lo largo de la ruta y el radar de lluvia | (b) ejecución del contrato |

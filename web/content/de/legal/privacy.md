@@ -7,7 +7,7 @@ draft: false
 > **Hinweis zur Übersetzung.** Dies ist eine Übersetzung der englischen
 > Fassung. Bei Abweichungen gilt die englische Fassung.
 
-Gültig ab: 23. Oktober 2026.
+Gültig ab: 24. Dezember 2026.
 
 Velorki ist eine App zum Planen von Radrouten und zum Aufzeichnen von Fahrten,
 gemacht von Orkitec, für iPhone, iPad und Android, dazu ein Web-Planer unter
@@ -32,8 +32,8 @@ DSGVO nicht. Die vollständigen Anbieterangaben stehen im
   heruntergeladenen Gebiete, die Suche, wenn du sie anforderst, und, falls du
   sie nutzt, der KI-Assistent, die Verbindungen zu Strava und RideWithGPS (kostenlos)
   und die Teilen-Links. Jedes davon ist unten beschrieben.
-- Diese **Website** hat keine Analyse, keine Werbung und kein Tracking — der
-  kurze Hinweis unten auf der Seite verlangt deshalb nichts von dir.
+- Diese **Website** hat keinen Analysedienst, keine Werbung und kein Tracking —
+  der kurze Hinweis unten auf der Seite verlangt deshalb nichts von dir.
 - Der **Web-Planer** unter app.velorki.com hält es genauso: kein Konto, keine
   Analyse, deine Bibliothek bleibt in deinem Browser.
 - Wir verkaufen deine Daten nicht, und wir nutzen sie nicht für Werbung oder
@@ -432,23 +432,28 @@ Abonnenten-Kennung.
 
 ## Diese Website
 
-velorki.com ist eine einfache Website: kein Konto, keine Werbung, keine
-Analyse, kein Tracking. Nichts, was du hier tust, wird gemessen — der Hinweis,
-den du unten auf der Seite gesehen haben magst, ist deshalb genau das, ein
-Hinweis: Es gibt keine Einwilligung zu erteilen und keine zu verweigern, denn
-auf deinem Gerät wird nichts gespeichert, bis du es verlangst. Der Eintrag
-🍪 Cookies im Fußbereich holt ihn zurück.
+velorki.com ist eine einfache Website: kein Konto, keine Werbung, kein
+Analysedienst, kein Tracking. Der Hinweis, den du unten auf der Seite gesehen
+haben magst, ist genau das, ein Hinweis: Es gibt keine Einwilligung zu erteilen
+und keine zu verweigern, denn auf deinem Gerät wird nichts gespeichert, bis du
+es verlangst. Der Eintrag 🍪 Cookies im Fußbereich holt ihn zurück.
 
 - **Server-Protokolle.** Jede Anfrage wird protokolliert wie oben unter
   Server-Protokolle beschrieben: Zeitpunkt, Pfad, Status, Größe, deine
-  IP-Adresse und die Kennung deines Browsers, 14 Tage lang.
+  IP-Adresse, die Kennung deines Browsers und, falls dein Browser sie
+  mitschickt, die Seite, über deren Link du gekommen bist, 14 Tage lang. Aus
+  diesen Protokollen zählen wir, wie viele Besuche andere Websites uns schicken.
+  Die Zählung enthält nur den Tag, den Namen der anderen Website und eine Zahl,
+  nichts über dich.
 - **Fehlerberichte.** Schlägt eine Seite dieser Website in deinem Browser fehl,
   schickt sie den Fehler, die Adresse der Seite und die Kennung deines Browsers
   an unseren Server, nur damit wir den Fehler beheben können.
 - **Cloudflare.** Die Website wird über Cloudflare ausgeliefert, das die
   Verbindung annimmt, Angriffe abfängt und die Anfrage an unseren Server
   weitergibt. Cloudflare verarbeitet dabei deine IP-Adresse und die Anfrage
-  selbst. Cloudflare sitzt in den USA; die Übermittlung stützt sich auf die
+  selbst. Cloudflare zeigt uns außerdem, wie viele Besuche die Website pro Tag,
+  Seite und Land hat, als Summen, aus denen nicht hervorgeht, wer da war.
+  Cloudflare sitzt in den USA; die Übermittlung stützt sich auf die
   Standardvertragsklauseln der EU.
 - **Ein Sprach-Cookie.** Wählst du oben eine Sprache, wird ein Cookie
   `NEXT_LOCALE` gesetzt (der gewählte Sprachcode, etwa `de`, ein Jahr). Es sorgt dafür, dass die
@@ -552,7 +557,7 @@ Rechtsgrundlagen nach Art. 6 Abs. 1 DSGVO:
 
 | Wofür | Grundlage |
 |---|---|
-| Betrieb der Website und der Freigabe-Seiten, Verfügbarkeit der Server, Fehlersuche, Ratenbegrenzung, Abwehr von Angriffen | (f) berechtigtes Interesse an einem Dienst, der funktioniert und nicht missbraucht wird |
+| Betrieb der Website und der Freigabe-Seiten, Verfügbarkeit der Server, Fehlersuche, Ratenbegrenzung, Abwehr von Angriffen, Zählung der Besuche und der Websites, von denen sie kommen | (f) berechtigtes Interesse an einem Dienst, der funktioniert und nicht missbraucht wird |
 | Online-Routing und Online-Suche, wenn du sie anforderst | (b) Erbringung der von dir angeforderten Leistung, und (f) für die Koordinaten, die zur Antwort nötig sind |
 | Velorki Plus: Prüfung bei RevenueCat, ob ein Abo aktiv ist | (b) Erfüllung des Vertrags |
 | Velorki Plus: das feinere Wetter entlang der Route und das Regenradar | (b) Erfüllung des Vertrags |
