@@ -220,6 +220,33 @@ function addVary(response: NextResponse, names: readonly string[]): void {
 }
 
 /**
+ * Whether the visitor picked another language in the header, the one thing
+ * that may set NEXT_LOCALE: the privacy policy says so, in the words that make
+ * the cookie need no consent. next-intl alone also sets it when a page is
+ * opened in another language than the browser's, through a link from anywhere.
+ *
+ * The switcher's links are plain and always prefixed (`switchPath`), so a
+ * switch is a prefixed path asked for from a page of ours in another language.
+ * A browser that hides the referrer still says `same-origin`; there the
+ * languages cannot be compared, and the switch has to keep working.
+ */
+function isLanguageSwitch(request: NextRequest): boolean {
+  const target = splitLocale(request.nextUrl.pathname);
+  if (!target.prefixed) return false;
+  const referer = request.headers.get('referer');
+  if (referer === null) return request.headers.get('sec-fetch-site') === 'same-origin';
+  if (!URL.canParse(referer)) return false;
+  const from = new URL(referer);
+  return from.host === request.headers.get('host') && splitLocale(from.pathname).locale !== target.locale;
+}
+
+/** Takes back the cookie next-intl set; its second header is Next's own copy. */
+function dropCookies(response: NextResponse): void {
+  response.headers.delete('set-cookie');
+  response.headers.delete('x-middleware-set-cookie');
+}
+
+/**
  * The absolute URL a rewrite of `path` must carry.
  *
  * Next decides whether a proxy rewrite is internal or a request to another
@@ -430,6 +457,7 @@ async function route(request: NextRequest): Promise<NextResponse> {
   }
 
   const response = await localeMiddleware(request);
+  if (!isLanguageSwitch(request)) dropCookies(response);
   response.headers.set(REQUEST_ID_HEADER, requestId);
   // Only the localised pages: the generated site files are one fixed language
   // and the share page is not localised at all.
