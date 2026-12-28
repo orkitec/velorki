@@ -52,6 +52,13 @@ export interface ArticleSeo {
   section?: string;
 }
 
+/**
+ * The longest `<title>` search engines show in full; Bing's site scan warns
+ * above it. `scripts/check-pages.mjs` holds every built page to the same
+ * number.
+ */
+export const MAX_TITLE = 70;
+
 /** A feed the page announces with `<link rel="alternate">`. */
 export interface FeedLink {
   /** Absolute URL. */
@@ -110,6 +117,9 @@ export function pageMetadata({
 }: PageSeo): Metadata {
   const url = localeUrl(locale, path);
   const shareTitle = absoluteTitle ? title : `${title} · Velorki`;
+  // A title that fits on its own but not with the brand behind it (a long
+  // blog headline) goes without, rather than being cut in the result list.
+  const alone = absoluteTitle || (shareTitle.length > MAX_TITLE && title.length <= MAX_TITLE);
   const base = {
     url,
     siteName: 'Velorki',
@@ -119,7 +129,7 @@ export function pageMetadata({
     images: ogImage(locale, image),
   };
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    title: alone ? { absolute: title } : title,
     description,
     alternates: {
       canonical: url,

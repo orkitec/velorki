@@ -205,6 +205,7 @@ through `POST /__api/share` is readable at `http://localhost:3000/s/<id>`.
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest; upstreams are mocked, nothing touches the network |
 | `npm run check:deps` | Fails if any runtime dependency has a `binding.gyp` or an install script |
+| `npm run check:pages` | After a build: fails if a prerendered page has a title over 70 characters, a picture without alt text, no description or not exactly one `<h1>` (what a search engine's site scan reports) |
 | `npm run locales` | Regenerates `src/i18n/locales.generated.ts` from `messages/*.json`; run it after adding a catalogue |
 
 ## Tests

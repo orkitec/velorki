@@ -38,7 +38,9 @@ changing structure.
 - **In `web/`** (npm, Next.js 16): `npm run dev`, `npm run build`,
   `npm test`, `npm run lint`, `npm run typecheck`, `npm run check:deps`
   (no native addons, no install scripts — the rule that keeps a fork cheap to
-  host), `npm run locales -- --check`. Run
+  host), `npm run check:pages` (after a build: every prerendered page has a
+  title of at most 70 characters, a description, one `<h1>` and alt text on
+  every picture, decorative ones included), `npm run locales -- --check`. Run
   `npm run lint && npm run typecheck && npm test` before committing anything
   under `web/`. A change to `messages/en.json` or `content/en/` carries its
   translation into every other language in the same commit, as the app's
@@ -211,7 +213,7 @@ changing structure.
   `gh workflow run store-status.yml`: each App Store version's review state,
   the newest TestFlight builds and every Play track's releases in the run's
   summary; in the `release` environment, so it waits for approval), `web.yml` (every push touching
-  `web/`: lint, typecheck, vitest, `check:deps`, the locale check,
+  `web/`: lint, typecheck, vitest, `check:deps`, `check:pages`, the locale check,
   `npm audit --omit=dev` and `next build`). No rd5 comes off brouter.de; the oracle job
   does fetch the pinned upstream release zip. Every workflow declares the least
   privilege it needs (the default token is read-only) and every `uses:` is
