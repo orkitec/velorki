@@ -24,9 +24,9 @@
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.107",
-    "@orkify/cache": "^1.0.0",
-    "@orkify/chat": "^1.2.0",
-    "@orkify/next": "^1.0.0",
+    "@orkify/cache": "^1.2.2",
+    "@orkify/chat": "^1.2.2",
+    "@orkify/next": "^1.2.2",
     "ai": "^7.1.9",
     "geotiff": "^3.0.5",
     "gray-matter": "^4.0.3",
@@ -52,7 +52,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@formatjs/icu-messageformat-parser": "^3.5.22",
-    "@orkify/cli": "^1.0.0",
+    "@orkify/cli": "^1.2.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
