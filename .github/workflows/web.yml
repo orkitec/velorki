@@ -60,3 +60,8 @@ jobs:
       # must stay a plain `node server.js` on a stock runtime, which is what
       # keeps a fork cheap to self-host and the deploy free of a compiler.
       - run: npm run check:deps
+      # Reads the pages the build prerendered: a title over 70 characters, a
+      # picture without alt text, a page without a description or with no
+      # single main heading. What a search engine's site scan would report,
+      # found before the page is live.
+      - run: npm run check:pages

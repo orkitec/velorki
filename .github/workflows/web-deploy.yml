@@ -120,6 +120,7 @@ jobs:
       # run after the build. Before it, .next/standalone does not exist and the
       # check fails on every fresh runner.
       - run: npm run check:deps
+      - run: npm run check:pages
 
       - name: Upload the release to Orkify
         env:

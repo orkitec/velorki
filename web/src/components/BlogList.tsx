@@ -50,12 +50,14 @@ export function PostList({
             >
               {cover && (
                 // Plain `<img>`, as on the post page: no image optimiser here.
+                // It carries the cover's description, as there: search
+                // engines' site scans count an empty `alt` as a missing one.
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={cover.src}
                   width={cover.width}
                   height={cover.height}
-                  alt=""
+                  alt={cover.alt}
                   loading="lazy"
                   decoding="async"
                   className="aspect-[1200/630] w-full border-b border-line object-cover"

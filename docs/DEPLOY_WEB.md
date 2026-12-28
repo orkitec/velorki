@@ -641,7 +641,7 @@ redeploy the current release without a new commit.
 ### What happens then
 
 1. The workflow runs `npm ci`, `lint`, `typecheck`, `test`, the locale check,
-   `next build` and `check:deps`. The same gate as `web.yml`, deliberately
+   `next build`, `check:deps` and `check:pages`. The same gate as `web.yml`, deliberately
    repeated: a release is never published on the strength of a check that ran on
    a different tree.
 2. `orkify deploy upload .` makes its own tarball of `web/` and POSTs it with
