@@ -947,9 +947,13 @@ release.
   documented; the path is not.
 - `NEXT_DEPLOYMENT_ID` needs no setting of ours: Orkify's deploy executor
   passes its own deployment id into the build environment unless `buildEnv`
-  already carries one (`src/deploy/DeployExecutor.ts`), and that same source
-  shows the build runs with `{ ...secrets, ...deployConfig.buildEnv }`, so
-  dashboard secrets do reach `deploy.build`.
+  already carries one (`src/deploy/DeployExecutor.ts`). Since Orkify 1.3.0 the
+  install and build commands get `deploy.buildEnv`, every `NEXT_PUBLIC_*`
+  variable and nothing else of the dashboard's secrets, unless `orkify.yml`
+  lists a name under `deploy.installSecrets` or `deploy.buildSecrets`
+  (`src/deploy/command-env.ts`). This build reads only `NEXT_PUBLIC_*` names
+  and `NEXT_DEPLOYMENT_ID`, so neither list is needed; the running app still
+  gets every secret.
 - `APP_VERSION` needs no setting either: unset, it falls back to the release
   number Orkify gave the artifact (`v2`), which `next.config.ts` inlines from
   `NEXT_DEPLOYMENT_ID` at build time (`web/src/build-meta.ts`). Set it as a

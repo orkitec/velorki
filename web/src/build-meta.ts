@@ -8,8 +8,8 @@
  *
  *   - the release number is Orkify's. The agent unpacks the artifact into
  *     `releases/<version>-<artifactId8>` and passes `NEXT_DEPLOYMENT_ID` =
- *     `v<version>-<artifactId8>` into the build (@orkify/cli's DeployExecutor,
- *     step 2c) - and only into the build: `deploy.buildEnv` is not part of the
+ *     `v<version>-<artifactId8>` (since 1.3.0 with `-<deployTime>` behind it)
+ *     into the build (@orkify/cli's DeployExecutor) - and only into the build: `deploy.buildEnv` is not part of the
  *     process environment, so the running workers never see it.
  *   - the commit is not in the artifact either. `orkify deploy upload` packs the
  *     working tree with `.git` excluded, so `git rev-parse` on the box has
@@ -22,7 +22,10 @@
  */
 import { GITHUB_URL } from './site/config';
 
-/** Orkify's `NEXT_DEPLOYMENT_ID`: `v<release>-<artifact>`, e.g. `v2-2e703f75`. */
+/**
+ * Orkify's `NEXT_DEPLOYMENT_ID`: `v<release>-<artifact>`, e.g. `v2-2e703f75`,
+ * or `v<release>-<artifact>-<deployTime>` since 1.3.0. Only the release is read.
+ */
 const RELEASE_RE = /^v(\d+)\b/;
 /** A commit as git prints it. Full sha from CI; nothing shorter is accepted. */
 const COMMIT_RE = /^[0-9a-f]{40}$/;

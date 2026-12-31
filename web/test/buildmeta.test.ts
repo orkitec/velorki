@@ -28,6 +28,9 @@ describe('buildMeta', () => {
     expect(buildMeta().release).toBe('v2');
     set('v17-abcdef12', undefined);
     expect(buildMeta().release).toBe('v17');
+    // Since 1.3.0 the deploy time follows, in base 36.
+    set('v48-2e703f75-mjtq3k1x', undefined);
+    expect(buildMeta().release).toBe('v48');
   });
 
   it('ignores a deployment id in any other shape', () => {
