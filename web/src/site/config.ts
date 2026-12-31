@@ -37,8 +37,9 @@ export const LICENSE_URL = 'https://www.gnu.org/licenses/agpl-3.0.html';
  * and the same Discord channel as orkify.com uses; Orkitec runs both.
  *
  * Both keys are public by nature - they end up in the page's markup - but they
- * are still not in the repository: they come from the build environment (the
- * Orkify dashboard's secrets reach `deploy.build`), and with no widget key the
+ * are still not in the repository: they come from the build environment (of
+ * the Orkify dashboard's secrets, the `NEXT_PUBLIC_*` ones reach
+ * `deploy.build`), and with no widget key the
  * widget is not rendered and its CSP sources are not granted.
  */
 export const CHAT_WIDGET_KEY = process.env.NEXT_PUBLIC_CHAT_WIDGET_KEY ?? '';
