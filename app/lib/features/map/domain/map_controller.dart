@@ -89,6 +89,10 @@ abstract class MapController {
   Future<void> setTurnMarkers(List<MapTurnMarker> turns);
 
   /// A recorded or recording track, drawn distinct from planned routes.
+  ///
+  /// This replaces the plain track. A recording hands its append-only list
+  /// over again every time it grows: the object is cheap to pass, and its
+  /// series and length let the implementation draw only what is new.
   Future<void> setTrackLine(List<LatLng> points);
 
   /// The same track cut into pieces and coloured by how fast each was ridden,

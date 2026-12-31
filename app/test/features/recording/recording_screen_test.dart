@@ -1078,6 +1078,26 @@ void main() {
     expect(calls('moveTo'), hasLength(1));
     expect(calls('setTrackLine'), isNotEmpty);
     expect(container.read(recorderOwnsPuckProvider), isTrue);
+
+    // The next fix hands the current append-only object over again. Nothing
+    // is copied for the interface, and the shared series tells the map this
+    // is growth rather than a replacement.
+    final beforeTrack = container.read(recordingControllerProvider).track;
+    final trackCallsBefore = calls('setTrackLine').length;
+    await emitSnapshot(
+      tester,
+      h,
+      _snapshot(
+        newPoints: const [LatLng(48.15, 11.25)],
+        lastPosition: const LatLng(48.15, 11.25),
+      ),
+    );
+    final stateTrack = container.read(recordingControllerProvider).track;
+    expect(calls('setTrackLine'), hasLength(trackCallsBefore + 1));
+    expect(calls('setTrackLine').last.arguments.single, same(stateTrack));
+    expect(stateTrack.series, same(beforeTrack.series));
+    expect(stateTrack, hasLength(3));
+    expect(h.map.trackLine, hasLength(3));
     h.map.onCameraIdle?.call();
     await tester.pump();
 
@@ -1110,12 +1130,30 @@ void main() {
     // to the rider once, without waiting for the next fix.
     container.read(activeTabProvider.notifier).show(recordingRoute);
     await tester.pump();
-    expect(calls('setTrackLine').last.arguments.single, hasLength(3));
+    expect(calls('setTrackLine').last.arguments.single, hasLength(4));
     expect(calls('moveTo'), hasLength(movesBefore + 1));
     expect(calls('moveTo').last.arguments.first, const LatLng(48.2, 11.3));
     expect(h.map.onCameraIdle, isNotNull);
     await tester.pump();
     expect(calls('moveTo'), hasLength(movesBefore + 1));
+
+    // Growth after the handoff is still the same series, passed as the
+    // current object rather than started over or reduced to a delta.
+    final returnedTrack = container.read(recordingControllerProvider).track;
+    final returnedCalls = calls('setTrackLine').length;
+    await emitSnapshot(
+      tester,
+      h,
+      _snapshot(
+        newPoints: const [LatLng(48.25, 11.35)],
+        lastPosition: const LatLng(48.25, 11.35),
+      ),
+    );
+    final grownTrack = container.read(recordingControllerProvider).track;
+    expect(calls('setTrackLine'), hasLength(returnedCalls + 1));
+    expect(calls('setTrackLine').last.arguments.single, same(grownTrack));
+    expect(grownTrack.series, same(returnedTrack.series));
+    expect(grownTrack, hasLength(5));
 
     await unmountApp(tester);
   });
@@ -1145,8 +1183,13 @@ void main() {
     // No sensor is paired, so the third row is not there at all.
     expect(find.text(l10n.statHeartRate.toUpperCase()), findsNothing);
 
-    final track = h.map.calls.where((c) => c.method == 'setTrackLine').last;
-    expect(track.arguments.first, hasLength(2));
+    final stateTrack = ProviderScope.containerOf(
+      tester.element(find.byType(RecordingScreen)),
+    ).read(recordingControllerProvider).track;
+    final tracks = h.map.calls.where((c) => c.method == 'setTrackLine');
+    expect(tracks.last.arguments.single, same(stateTrack));
+    expect(stateTrack, hasLength(2));
+    expect(h.map.trackLine, hasLength(2));
     expect(h.map.calls.where((c) => c.method == 'setPosition'), isNotEmpty);
 
     await unmountApp(tester);
