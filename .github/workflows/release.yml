@@ -460,7 +460,7 @@ jobs:
 
       - name: GitHub Release
         if: ${{ steps.ghrelease.outputs.create == 'true' }}
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3
         with:
           # A dispatch runs on a branch, so the tag is named explicitly.
           tag_name: ${{ env.TAG }}
