@@ -69,7 +69,7 @@ jobs:
       # own, where the Kotlin compiler can be kept in the traced process.
       - run: flutter build apk --debug --config-only
 
-      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: java-kotlin
           build-mode: manual
@@ -79,7 +79,7 @@ jobs:
           ./gradlew --no-daemon --no-build-cache
           -Pkotlin.compiler.execution.strategy=in-process
           :app:compileDebugKotlin :wear:compileDebugKotlin
-      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:java-kotlin
 
@@ -129,7 +129,7 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/codeql-derived" \
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages"
 
-      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: swift
           build-mode: manual
@@ -153,6 +153,6 @@ jobs:
           CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
           "OTHER_SWIFT_FLAGS=\$(inherited) -disable-sandbox"
           build
-      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:swift
